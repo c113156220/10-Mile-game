@@ -3,8 +3,9 @@ import DialogBox from '../components/DialogBox'
 import PixelCharacter from '../components/PixelCharacter'
 import Scene from '../components/Scene'
 import SharedMeters from '../components/SharedMeters'
+import { roles } from '../data/roles'
 import { rounds } from '../data/shared'
-import type { SState } from '../data/shared'
+import type { RoleId, SState } from '../data/shared'
 import type { HistoryEntry } from '../engine/shared'
 import type { Role } from '../types'
 
@@ -19,15 +20,23 @@ interface Props {
   onNext: () => void
 }
 
+const nameOf = (id: string) => roles.find((r) => r.id === id)?.name ?? id
+
 /**
- * 一輪決策。輪到玩家時由玩家選；其他角色由規則決定，結果直接顯示。
- * 之後可把「規則決定」換成 AI 角色，畫面與狀態不用改。
+ * 一輪決策。主角是這一輪的決定者；同輪的其他角色也遇到同一件事，可以選自己的做法（立場對應主角的 A／B／C）。
+ * 玩家在這一輪時由玩家選；不在時由規則決定，結果直接顯示。
  */
 export default function RoundScreen({ roundIndex, player, actor, state, entry, onPick, onNext }: Props) {
   const round = rounds[roundIndex]
   const [ready, setReady] = useState(false)
   const isLast = roundIndex === rounds.length - 1
   const chosen = entry ? round.options[entry.optionIndex] : null
+  const coIds = Object.keys(round.co ?? {}) as RoleId[]
+  const myCo = round.co?.[player.id as RoleId]
+  const mine = actor.id === player.id || Boolean(myCo)
+  const sceneIds = [actor.id, ...coIds, ...(mine ? [] : [player.id])]
+  const prompt = myCo ? myCo.prompt : round.prompt
+  const optionTexts = myCo ? myCo.options : round.options.map((o) => o.text)
 
   return (
     <div className="screen">
@@ -40,26 +49,31 @@ export default function RoundScreen({ roundIndex, player, actor, state, entry, o
         </span>
       </div>
       <SharedMeters state={state} deltas={chosen?.effect} />
-      <Scene>
+      <Scene backdrop={round.backdrop}>
         <div className="duo">
-          <PixelCharacter look={actor.look} size={64} />
-          {actor.id !== player.id && <PixelCharacter look={player.look} size={40} />}
+          {sceneIds.map((id) => {
+            const r = roles.find((x) => x.id === id)
+            return r ? <PixelCharacter key={id} look={r.look} size={sceneIds.length > 2 ? 44 : id === actor.id ? 64 : 48} /> : null
+          })}
         </div>
       </Scene>
 
       {!entry && (
         <>
-          <DialogBox key={`p${roundIndex}`} speaker={`輪到你：${actor.name}`} text={round.prompt} onFinish={() => setReady(true)} />
+          <DialogBox key={`p${roundIndex}`} speaker={`輪到你：${player.name}`} text={prompt} onFinish={() => setReady(true)} />
           <div className="options">
-            {round.options.map((o, i) => (
-              <button key={o.id} type="button" className="option" disabled={!ready} onClick={() => onPick(i as 0 | 1 | 2)}>
-                <span className="option-id">{o.id}</span>
-                <span className="option-text">{o.text}</span>
+            {optionTexts.map((t, i) => (
+              <button key={i} type="button" className="option" disabled={!ready} onClick={() => onPick(i as 0 | 1 | 2)}>
+                <span className="option-id">{'ABC'[i]}</span>
+                <span className="option-text">{t}</span>
               </button>
             ))}
           </div>
           <p className="note">
-            你在乎的是「{round.stake}」。選擇會改變供貨、交期、人力和信任。{!ready && '（點對話框可跳過）'}
+            {myCo
+              ? `這一輪由${actor.name}做主，你的做法會一起影響供貨、交期、人力和信任。`
+              : `你在乎的是「${round.stake}」。選擇會改變供貨、交期、人力和信任。`}
+            {!ready && '（點對話框可跳過）'}
           </p>
         </>
       )}
@@ -68,10 +82,23 @@ export default function RoundScreen({ roundIndex, player, actor, state, entry, o
         <>
           <DialogBox
             key={`r${roundIndex}`}
-            speaker={entry.byPlayer ? `你（${actor.name}）` : actor.name}
+            speaker={actor.id === player.id ? `你（${actor.name}）` : actor.name}
             text={`「${chosen.text}」${chosen.result}`}
             onFinish={() => setReady(true)}
           />
+          {coIds.length > 0 && (
+            <div className="panel">
+              {coIds.map((id) => {
+                const co = round.co![id]!
+                const mineHere = id === player.id
+                return (
+                  <p key={id}>
+                    <strong>{mineHere ? `你（${nameOf(id)}）` : nameOf(id)}</strong>：「{mineHere ? co.options[entry.optionIndex] : co.reactions[entry.optionIndex]}」
+                  </p>
+                )
+              })}
+            </div>
+          )}
           <button type="button" className="btn btn-primary" onClick={onNext} disabled={!ready}>
             {isLast ? '看影響報告' : '下一輪'}
           </button>

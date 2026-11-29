@@ -43,7 +43,7 @@ export const roles: Role[] = [
     name: '大學生',
     tagline: '一天 300 元怎麼分配？',
     background: '住在學校附近的大學生，生活費有限，每一筆都要計較。',
-    playable: false,
+    playable: true,
     look: { shirt: '#F6F0DE', pants: '#3F6179', accessory: 'backpack' },
   },
   {
@@ -51,7 +51,7 @@ export const roles: Role[] = [
     name: '上班族',
     tagline: '省時間還是少製造浪費？',
     background: '在竹科上班，常常加班，想少浪費卻沒什麼時間。',
-    playable: false,
+    playable: true,
     look: { shirt: '#3F6179', pants: '#3E2D28' },
   },
   {
@@ -59,7 +59,7 @@ export const roles: Role[] = [
     name: '家長',
     tagline: '家庭預算與生活品質如何兼顧？',
     background: '照顧一家老小，每週都要在預算與品質之間取捨。',
-    playable: false,
+    playable: true,
     look: { shirt: '#5B8A4F', pants: '#3E2D28', accessory: 'bag' },
   },
   {
@@ -67,7 +67,7 @@ export const roles: Role[] = [
     name: '退休居民',
     tagline: '閒置物品可以流向哪裡？',
     background: '住在社區多年，家裡有許多還能用的東西，不知道該給誰。',
-    playable: false,
+    playable: true,
     look: { hat: 'headband', shirt: '#C96B5E', pants: '#3E2D28', accessory: 'cane' },
   },
 ]

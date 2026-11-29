@@ -2,7 +2,7 @@ import PixelCharacter from '../components/PixelCharacter'
 import Scene from '../components/Scene'
 import SharedMeters from '../components/SharedMeters'
 import { roles } from '../data/roles'
-import { outcomes, roleReport, rounds, S_KEYS, S_LABELS, services } from '../data/shared'
+import { outcomes, roleReport, ROLE_ORDER, rounds, S_KEYS, S_LABELS, services } from '../data/shared'
 import { decideOutcome, describeRole } from '../engine/shared'
 import type { SharedGame } from '../engine/shared'
 import type { Role } from '../types'
@@ -47,12 +47,12 @@ export default function ReportScreen({
 
       <div className="panel ending-card">
         <div className="ending-title">這一筆訂單，大家的處境</div>
-        {rounds.map((r) => {
-          const who = roles.find((x) => x.id === r.roleId)!
+        {ROLE_ORDER.map((id) => {
+          const who = roles.find((x) => x.id === id)!
           return (
-            <p className="ending-story" key={r.roleId}>
-              <strong>{r.roleId === role.id ? `你（${who.name}）` : who.name}</strong>
-              <span className="note">（{roleReport[r.roleId].stake}）</span>：{describeRole(r.roleId, game.state)}
+            <p className="ending-story" key={id}>
+              <strong>{id === role.id ? `你（${who.name}）` : who.name}</strong>
+              <span className="note">（{roleReport[id].stake}）</span>：{describeRole(id, game.state)}
             </p>
           )
         })}
@@ -64,9 +64,11 @@ export default function ReportScreen({
           {game.history.map((h) => {
             const who = roles.find((x) => x.id === h.roleId)!
             const o = rounds[h.roundIndex].options[h.optionIndex]
+            const co = rounds[h.roundIndex].co?.[role.id as keyof NonNullable<(typeof rounds)[number]['co']>]
+            const mine = h.byPlayer && h.roleId !== role.id && co
             return (
               <li key={h.roundIndex}>
-                <span className="who">{h.byPlayer ? `你（${who.name}）` : who.name}</span>：{o.text}
+                <span className="who">{mine ? `你（${role.name}）` : h.byPlayer ? `你（${who.name}）` : who.name}</span>：{mine ? co.options[h.optionIndex] : o.text}
                 <br />
                 <span className="fx">{fxWords(h.roundIndex, h.optionIndex)}</span>
               </li>
@@ -78,7 +80,7 @@ export default function ReportScreen({
       <div className="panel ending-card">
         <div className="ending-title">你的圖鑑</div>
         <p className="ending-story">
-          已體驗角色 {progress.roles.length} / {rounds.length}，已收集共同結果 {progress.outcomes.length} / {outcomes.length}。
+          已體驗角色 {progress.roles.length} / {ROLE_ORDER.length}，已收集共同結果 {progress.outcomes.length} / {outcomes.length}。
           換個角色再玩，看看同一件事在別人身上是什麼感覺。
         </p>
       </div>

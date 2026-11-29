@@ -8,7 +8,7 @@ type Phase = 'idle' | 'drawing' | 'done'
 export default function RoleDrawScreen({
   onStart,
   pool,
-  hint = '按下按鈕，從小農、經營者、消費者、社員中隨機抽一個身分。',
+  hint = '按下按鈕，從 8 個角色中隨機抽一個身分。',
 }: {
   onStart: (roleId: string) => void
   /** 可抽的角色 id；沒給就用所有 playable 角色 */
