@@ -5,12 +5,21 @@ import { roles } from '../data/roles'
 type Phase = 'idle' | 'drawing' | 'done'
 
 /** 角色抽取頁：有抽籤動畫。從所有可玩角色中隨機抽一個。 */
-export default function RoleDrawScreen({ onStart }: { onStart: (roleId: string) => void }) {
+export default function RoleDrawScreen({
+  onStart,
+  pool,
+  hint = '按下按鈕，從小農、經營者、消費者、社員中隨機抽一個身分。',
+}: {
+  onStart: (roleId: string) => void
+  /** 可抽的角色 id；沒給就用所有 playable 角色 */
+  pool?: string[]
+  hint?: string
+}) {
   const [phase, setPhase] = useState<Phase>('idle')
   const [active, setActive] = useState(0)
   const timer = useRef<number | undefined>(undefined)
 
-  const playable = roles.filter((r) => r.playable)
+  const playable = pool ? roles.filter((r) => pool.includes(r.id)) : roles.filter((r) => r.playable)
   // 抽中的角色在按下按鈕時才決定，之後保持不變
   const [picked, setPicked] = useState(playable[0])
 
@@ -55,7 +64,7 @@ export default function RoleDrawScreen({ onStart }: { onStart: (roleId: string) 
         </div>
       ) : (
         <p className="note">
-          {phase === 'drawing' ? '抽取中…' : '按下按鈕，從小農、經營者、消費者、社員中隨機抽一個身分。'}
+          {phase === 'drawing' ? '抽取中…' : hint}
         </p>
       )}
 

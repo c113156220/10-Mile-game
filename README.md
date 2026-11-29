@@ -31,6 +31,10 @@ npm run check    # 檢查資料與結局可達性
 - `src/engine/shared.ts`：狀態計算與結局判定；`src/engine/collection.ts`：圖鑑紀錄
 - `src/screens/`：Start → RoleDraw → Story → SharedEvent → Round ×4 → Report
 
+## 試玩：第 1 天（8 角色版）
+
+首頁第二顆按鈕。同一天裡 8 個角色都有事做，分 3 個場景：田邊協調（小農、經營者、社員）、訂購頁搶購（消費者、上班族、家長）、田邊散步（退休居民、大學生）。玩家只決定自己所在的場景（3 個立場），其他場景由規則決定並顯示出來，最後看今天的共同結果與明天預告。資料在 `src/data/day1.ts`，結算在 `src/engine/day.ts`，畫面在 `src/screens/DayScreen.tsx`。⚠ 場景內容為我們自己編的，待合作社確認是否真實。
+
 ## 八角色對話樹
 
 8 角色兩兩對話（28 組）不放在遊戲內，改以 Excel「8角色對話樹」與關係圖頁面呈現，供合作社校正。舊版 pair 模式檔案（`pairs.ts`、`peopleTexts.ts` 等）保留但未使用。

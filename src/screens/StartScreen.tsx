@@ -2,7 +2,7 @@ import PixelCharacter from '../components/PixelCharacter'
 import Scene from '../components/Scene'
 import { roles } from '../data/roles'
 
-export default function StartScreen({ onStart }: { onStart: () => void }) {
+export default function StartScreen({ onStart, onDay1 }: { onStart: () => void; onDay1?: () => void }) {
   const farmer = roles[0]
   return (
     <div className="screen center">
@@ -15,6 +15,11 @@ export default function StartScreen({ onStart }: { onStart: () => void }) {
       <button type="button" className="btn btn-primary" onClick={onStart}>
         開始遊戲
       </button>
+      {onDay1 && (
+        <button type="button" className="btn" onClick={onDay1}>
+          試玩：第 1 天（8 個角色）
+        </button>
+      )}
       <p className="note">約 3 分鐘，手機打開網頁就能玩。故事與數值皆為虛構模擬。</p>
     </div>
   )

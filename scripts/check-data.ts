@@ -6,6 +6,9 @@
  */
 import { roleIntros, rounds } from '../src/data/shared'
 import { roles } from '../src/data/roles'
+import { day1Intros, scenes } from '../src/data/day1'
+import { resolveScene } from '../src/engine/day'
+import { START_STATE } from '../src/data/shared'
 import { decideOutcome, newSharedGame, resolveRound } from '../src/engine/shared'
 
 let errors = 0
@@ -45,6 +48,31 @@ for (const r of rounds) {
 }
 console.log(`整體可得到 ${all.size} 種共同結果`)
 if (all.size < 3) fail('整體共同結果少於 3 種')
+
+// 第 1 天（8 角色版）
+const day1Roles = scenes.flatMap((s) => s.roleIds)
+if (new Set(day1Roles).size !== 8 || day1Roles.length !== 8) fail('第 1 天的 8 個角色沒有各出現一次')
+if (!scenes.some((s) => s.roleIds.length >= 3)) fail('第 1 天沒有 3 人以上的場景')
+for (const s of scenes) {
+  for (const id of s.roleIds) {
+    if (!day1Intros[id]) fail(`${id} 缺少第 1 天開場文字`)
+    const opts = s.options[id]
+    if (!opts || opts.some((t) => !t)) fail(`場景 ${s.id} 的 ${id} 選項缺漏`)
+    for (const k of [0, 1, 2] as const) if (!s.reactions[k][id]) fail(`場景 ${s.id} 立場 ${k} 缺少 ${id} 的回應`)
+  }
+  s.effects.forEach((e, k) => {
+    if (Object.values(e).every((v) => v === 0)) fail(`場景 ${s.id} 立場 ${k} 沒有改變任何狀態`)
+  })
+}
+for (const id of day1Roles) {
+  const ends: string[] = []
+  for (const pick of [0, 1, 2] as const) {
+    let st = { ...START_STATE }
+    for (const s of scenes) st = resolveScene(st, s, id, pick).state
+    ends.push(`${pick}→供${st.supply}交${st.delivery}人${st.labor}信${st.trust}`)
+  }
+  console.log(`第 1 天 ${id}：${ends.join('、')}`)
+}
 
 if (errors) throw new Error(`共 ${errors} 個問題`)
 console.log('資料檢查通過')
