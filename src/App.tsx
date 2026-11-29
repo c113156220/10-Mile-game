@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { roleIntros, rounds } from './data/shared'
 import { roles } from './data/roles'
+import { stories } from './data/stories'
 import { recordPlay } from './engine/collection'
+import type { Saved } from './engine/collection'
 import { decideOutcome, newSharedGame, playerInRound, resolveRound } from './engine/shared'
 import type { SharedGame } from './engine/shared'
 import ReportScreen from './screens/ReportScreen'
@@ -9,45 +10,55 @@ import RoleDrawScreen from './screens/RoleDrawScreen'
 import RoundScreen from './screens/RoundScreen'
 import SharedEventScreen from './screens/SharedEventScreen'
 import StartScreen from './screens/StartScreen'
+import StoryPickScreen from './screens/StoryPickScreen'
 import StoryScreen from './screens/StoryScreen'
 
-type Screen = 'start' | 'draw' | 'story' | 'event' | 'round' | 'report'
+type Screen = 'start' | 'draw' | 'pick' | 'story' | 'event' | 'round' | 'report'
 
 /**
- * 期末版：一件共同事件 × 8 位角色 × 四輪決策 × 影響報告（簡報第 8～10、20 頁）。
- * 玩家抽到其中一個角色，其他角色由規則回應。
+ * 期末版：抽一個角色 → 選一個故事 → 共同事件 × 四輪決策 → 影響報告（簡報第 8～10、18、20 頁）。
+ * 4 個故事、8 個角色，每局玩家加 3～7 位電腦角色；主要數值為生活餘裕、社群連結、資源效率。
  * 較早的單人事件版與兩兩對話版（data/ 與 screens/ 內的其他檔案）仍保留在專案中，目前不使用。
  */
 export default function App() {
   const [screen, setScreen] = useState<Screen>('start')
+  const [roleId, setRoleId] = useState('farmer')
+  const [storyId, setStoryId] = useState(stories[0].id)
   const [game, setGame] = useState<SharedGame | null>(null)
   const [round, setRound] = useState(0)
-  const [progress, setProgress] = useState<{ roles: string[]; outcomes: string[] }>({ roles: [], outcomes: [] })
+  const [progress, setProgress] = useState<Saved>({ roles: [], outcomes: [], stories: [] })
 
-  const role = roles.find((r) => r.id === game?.roleId) ?? roles[0]
-  const actor = roles.find((r) => r.id === rounds[round].roleId) ?? roles[0]
+  const story = stories.find((s) => s.id === storyId) ?? stories[0]
+  const role = roles.find((r) => r.id === roleId) ?? roles[0]
+  const actor = roles.find((r) => r.id === story.rounds[round].roleId) ?? roles[0]
   const entry = game?.history.find((h) => h.roundIndex === round)
 
-  /** 進入某一輪：輪到電腦角色時，由規則立刻決定。 */
+  /** 進入某一輪：玩家不在這一輪時，由規則立刻決定。 */
   const enter = (g: SharedGame, i: number) => {
-    const next = playerInRound(i, g.roleId as never) ? g : resolveRound(g, i)
+    const next = playerInRound(story, i, g.roleId) ? g : resolveRound(story, g, i)
     setGame(next)
     setRound(i)
     setScreen('round')
   }
 
-  const begin = (roleId: string) => {
-    setGame(newSharedGame(roleId))
+  const begin = (id: string) => {
+    setRoleId(id)
+    setScreen('pick')
+  }
+
+  const startStory = (id: string) => {
+    setStoryId(id)
+    setGame(newSharedGame(stories.find((s) => s.id === id) ?? stories[0], roleId))
     setRound(0)
     setScreen('story')
   }
 
-  const pick = (i: 0 | 1 | 2) => game && setGame(resolveRound(game, round, i))
+  const pick = (i: 0 | 1 | 2) => game && setGame(resolveRound(story, game, round, i))
 
   const next = () => {
     if (!game) return
-    if (round >= rounds.length - 1) {
-      setProgress(recordPlay(game.roleId, decideOutcome(game.state).id))
+    if (round >= story.rounds.length - 1) {
+      setProgress(recordPlay(story.id, game.roleId, decideOutcome(game.state).id))
       setScreen('report')
     } else enter(game, round + 1)
   }
@@ -56,16 +67,30 @@ export default function App() {
     <main className="app">
       {screen === 'start' && <StartScreen onStart={() => setScreen('draw')} />}
       {screen === 'draw' && <RoleDrawScreen onStart={begin} />}
-      {screen === 'story' && game && <StoryScreen role={role} intro={roleIntros[role.id]} onContinue={() => setScreen('event')} />}
-      {screen === 'event' && game && <SharedEventScreen state={game.state} cast={game.cast} onContinue={() => enter(game, 0)} />}
+      {screen === 'pick' && <StoryPickScreen role={role} onPick={startStory} onBack={() => setScreen('draw')} />}
+      {screen === 'story' && game && <StoryScreen role={role} intro={story.intros[role.id as keyof typeof story.intros]} onContinue={() => setScreen('event')} />}
+      {screen === 'event' && game && <SharedEventScreen story={story} state={game.state} cast={game.cast} onContinue={() => enter(game, 0)} />}
       {screen === 'round' && game && (
-        <RoundScreen key={`${round}-${entry ? 1 : 0}`} roundIndex={round} player={role} actor={actor} state={game.state} cast={game.cast} entry={entry} onPick={pick} onNext={next} />
+        <RoundScreen
+          key={`${round}-${entry ? 1 : 0}`}
+          story={story}
+          roundIndex={round}
+          player={role}
+          actor={actor}
+          state={game.state}
+          cast={game.cast}
+          entry={entry}
+          onPick={pick}
+          onNext={next}
+        />
       )}
       {screen === 'report' && game && (
         <ReportScreen
+          story={story}
           role={role}
           game={game}
           progress={progress}
+          onOtherStory={() => setScreen('pick')}
           onRestart={() => {
             setGame(null)
             setScreen('draw')

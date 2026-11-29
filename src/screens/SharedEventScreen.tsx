@@ -4,17 +4,16 @@ import PixelCharacter from '../components/PixelCharacter'
 import Scene from '../components/Scene'
 import SharedMeters from '../components/SharedMeters'
 import { roles } from '../data/roles'
-import { sharedEvent } from '../data/shared'
-import type { RoleId, SState } from '../data/shared'
+import type { MState, RoleId, Story } from '../data/shared'
 
 /** 共同事件頁：先說明這一回合大家共同遇到的事，並列出這一局有出場的角色。 */
-export default function SharedEventScreen({ state, cast, onContinue }: { state: SState; cast: RoleId[]; onContinue: () => void }) {
+export default function SharedEventScreen({ story, state, cast, onContinue }: { story: Story; state: MState; cast: RoleId[]; onContinue: () => void }) {
   const [ready, setReady] = useState(false)
   return (
     <div className="screen">
       <div className="topbar">
         <span className="pixel-font">EVENT</span>
-        <span>{sharedEvent.title}</span>
+        <span>{story.eventTitle}</span>
       </div>
       <SharedMeters state={state} />
       <Scene>
@@ -24,7 +23,7 @@ export default function SharedEventScreen({ state, cast, onContinue }: { state: 
           ))}
         </div>
       </Scene>
-      <DialogBox speaker="今天的事" text={sharedEvent.narration} onFinish={() => setReady(true)} />
+      <DialogBox speaker="今天的事" text={story.narration} onFinish={() => setReady(true)} />
       <button type="button" className="btn btn-primary" onClick={onContinue} disabled={!ready}>
         開始第一輪
       </button>

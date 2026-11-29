@@ -2,7 +2,10 @@ import PixelCharacter from '../components/PixelCharacter'
 import Scene from '../components/Scene'
 import SharedMeters from '../components/SharedMeters'
 import { roles } from '../data/roles'
-import { outcomes, roleReport, ROLE_ORDER, rounds, S_KEYS, S_LABELS, services } from '../data/shared'
+import { M_KEYS, M_LABELS, ROLE_ORDER } from '../data/shared'
+import type { Story } from '../data/shared'
+import { outcomes, roleReport, services } from '../data/rules'
+import { stories } from '../data/stories'
 import { decideOutcome, describeRole } from '../engine/shared'
 import type { SharedGame } from '../engine/shared'
 import type { Role } from '../types'
@@ -11,21 +14,26 @@ import type { Role } from '../types'
 const COOP_URL = 'https://linktr.ee/coop4s.hsinchu'
 
 export default function ReportScreen({
+  story,
   role,
   game,
   progress,
   onRestart,
+  onOtherStory,
 }: {
+  story: Story
   role: Role
   game: SharedGame
-  progress: { roles: string[]; outcomes: string[] }
+  progress: { roles: string[]; outcomes: string[]; stories: string[] }
   onRestart: () => void
+  onOtherStory: () => void
 }) {
+  const rounds = story.rounds
   const outcome = decideOutcome(game.state)
   const fxWords = (i: number, k: number) => {
     const e = rounds[i].options[k].effect
-    return S_KEYS.filter((s) => e[s] !== 0)
-      .map((s) => `${S_LABELS[s]}${e[s] > 0 ? '▲' : '▼'}`)
+    return M_KEYS.filter((s) => e[s] !== 0)
+      .map((s) => `${M_LABELS[s]}${e[s] > 0 ? '▲' : '▼'}`)
       .join(' ')
   }
   return (
@@ -44,9 +52,15 @@ export default function ReportScreen({
       </div>
 
       <SharedMeters state={game.state} />
+      {game.detail && (
+        <>
+          <p className="note">更細的來看（共同購買）：</p>
+          <SharedMeters state={game.detail} detail />
+        </>
+      )}
 
       <div className="panel ending-card">
-        <div className="ending-title">這一筆訂單，{game.cast.length} 個人的處境</div>
+        <div className="ending-title">這件事，{game.cast.length} 個人的處境</div>
         {ROLE_ORDER.filter((id) => game.cast.includes(id)).map((id) => {
           const who = roles.find((x) => x.id === id)!
           return (
@@ -80,7 +94,7 @@ export default function ReportScreen({
       <div className="panel ending-card">
         <div className="ending-title">你的圖鑑</div>
         <p className="ending-story">
-          已體驗角色 {progress.roles.length} / {ROLE_ORDER.length}，已收集共同結果 {progress.outcomes.length} / {outcomes.length}。
+          已體驗角色 {progress.roles.length} / {ROLE_ORDER.length}，已玩故事 {progress.stories.length} / {stories.length}，已收集共同結果 {progress.outcomes.length} / {outcomes.length * stories.length}。
           換個角色再玩，看看同一件事在別人身上是什麼感覺。
         </p>
       </div>
@@ -88,15 +102,18 @@ export default function ReportScreen({
       <div className="panel ending-card">
         <div className="ending-title">這件事在真實的合作社裡</div>
         <ul className="service-list">
-          {services.map((s) => (
+          {[...services].sort((a, b) => Number(b.name === story.service) - Number(a.name === story.service)).map((s) => (
             <li key={s.name}>
-              <strong>{s.name}</strong>：{s.hint}
+              <strong>{s.name}</strong>{s.name === story.service ? '（這次體驗的）' : ''}：{s.hint}
             </li>
           ))}
         </ul>
       </div>
 
-      <button type="button" className="btn btn-primary" onClick={onRestart}>
+      <button type="button" className="btn btn-primary" onClick={onOtherStory}>
+        同一個角色，換個故事
+      </button>
+      <button type="button" className="btn btn-secondary" onClick={onRestart}>
         換個角色再玩
       </button>
       <a className="btn btn-secondary" href={COOP_URL} target="_blank" rel="noreferrer">

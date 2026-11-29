@@ -4,16 +4,16 @@ import PixelCharacter from '../components/PixelCharacter'
 import Scene from '../components/Scene'
 import SharedMeters from '../components/SharedMeters'
 import { roles } from '../data/roles'
-import { rounds } from '../data/shared'
-import type { RoleId, SState } from '../data/shared'
+import type { MState, RoleId, Story } from '../data/shared'
 import type { HistoryEntry } from '../engine/shared'
 import type { Role } from '../types'
 
 interface Props {
+  story: Story
   roundIndex: number
   player: Role
   actor: Role
-  state: SState
+  state: MState
   /** 這一局有出場的角色 */
   cast: RoleId[]
   /** 這一輪已結算時才有值 */
@@ -28,7 +28,8 @@ const nameOf = (id: string) => roles.find((r) => r.id === id)?.name ?? id
  * 一輪決策。主角是這一輪的決定者；同輪的其他角色也遇到同一件事，可以選自己的做法（立場對應主角的 A／B／C）。
  * 玩家在這一輪時由玩家選；不在時由規則決定，結果直接顯示。
  */
-export default function RoundScreen({ roundIndex, player, actor, state, cast, entry, onPick, onNext }: Props) {
+export default function RoundScreen({ story, roundIndex, player, actor, state, cast, entry, onPick, onNext }: Props) {
+  const rounds = story.rounds
   const round = rounds[roundIndex]
   const [ready, setReady] = useState(false)
   const isLast = roundIndex === rounds.length - 1
@@ -51,7 +52,7 @@ export default function RoundScreen({ roundIndex, player, actor, state, cast, en
         </span>
       </div>
       <SharedMeters state={state} deltas={chosen?.effect} />
-      <Scene backdrop={round.backdrop}>
+      <Scene backdrop={round.backdrop} phoneTitle={round.phoneTitle}>
         <div className="duo">
           {sceneIds.map((id) => {
             const r = roles.find((x) => x.id === id)
@@ -73,8 +74,8 @@ export default function RoundScreen({ roundIndex, player, actor, state, cast, en
           </div>
           <p className="note">
             {myCo
-              ? `這一輪由${actor.name}做主，你的做法會一起影響供貨、交期、人力和信任。`
-              : `你在乎的是「${round.stake}」。選擇會改變供貨、交期、人力和信任。`}
+              ? `這一輪由${actor.name}做主，你的做法會一起影響生活餘裕、社群連結和資源效率。`
+              : `你在乎的是「${round.stake}」。選擇會改變生活餘裕、社群連結和資源效率。`}
             {!ready && '（點對話框可跳過）'}
           </p>
         </>
