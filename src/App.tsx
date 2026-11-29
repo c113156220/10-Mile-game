@@ -57,9 +57,9 @@ export default function App() {
       {screen === 'start' && <StartScreen onStart={() => setScreen('draw')} />}
       {screen === 'draw' && <RoleDrawScreen onStart={begin} />}
       {screen === 'story' && game && <StoryScreen role={role} intro={roleIntros[role.id]} onContinue={() => setScreen('event')} />}
-      {screen === 'event' && game && <SharedEventScreen state={game.state} onContinue={() => enter(game, 0)} />}
+      {screen === 'event' && game && <SharedEventScreen state={game.state} cast={game.cast} onContinue={() => enter(game, 0)} />}
       {screen === 'round' && game && (
-        <RoundScreen key={`${round}-${entry ? 1 : 0}`} roundIndex={round} player={role} actor={actor} state={game.state} entry={entry} onPick={pick} onNext={next} />
+        <RoundScreen key={`${round}-${entry ? 1 : 0}`} roundIndex={round} player={role} actor={actor} state={game.state} cast={game.cast} entry={entry} onPick={pick} onNext={next} />
       )}
       {screen === 'report' && game && (
         <ReportScreen

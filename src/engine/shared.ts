@@ -1,4 +1,4 @@
-import { computerPick, outcomes, roleReport, rounds, START_STATE } from '../data/shared'
+import { computerPick, outcomes, roleReport, ROLE_ORDER, rounds, START_STATE } from '../data/shared'
 import type { Outcome, RoleId, SState } from '../data/shared'
 import { S_KEYS } from '../data/shared'
 
@@ -14,12 +14,27 @@ export interface HistoryEntry {
 
 export interface SharedGame {
   roleId: RoleId
+  /** 這一局有出場的角色（玩家 ＋ 3～7 位電腦角色） */
+  cast: RoleId[]
   state: SState
   history: HistoryEntry[]
 }
 
-export function newSharedGame(roleId: string): SharedGame {
-  return { roleId: roleId as RoleId, state: { ...START_STATE }, history: [] }
+/** 四個主角每局一定出場；其他四位（上班族、家長、退休居民、大學生）隨機 0～4 位加入。玩家自己一定在。 */
+export function drawCast(roleId: RoleId, rand: () => number = Math.random): RoleId[] {
+  const lead = rounds.map((r) => r.roleId)
+  const pool = ROLE_ORDER.filter((id) => !lead.includes(id) && id !== roleId)
+  const extra = pool
+    .map((id) => ({ id, k: rand() }))
+    .sort((a, b) => a.k - b.k)
+    .slice(0, Math.floor(rand() * (pool.length + 1)))
+    .map((x) => x.id)
+  return ROLE_ORDER.filter((id) => lead.includes(id) || id === roleId || extra.includes(id))
+}
+
+export function newSharedGame(roleId: string, cast?: RoleId[]): SharedGame {
+  const id = roleId as RoleId
+  return { roleId: id, cast: cast ?? drawCast(id), state: { ...START_STATE }, history: [] }
 }
 
 export const applyEffect = (s: SState, e: SState): SState => {

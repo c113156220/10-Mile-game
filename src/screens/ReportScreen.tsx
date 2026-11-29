@@ -46,8 +46,8 @@ export default function ReportScreen({
       <SharedMeters state={game.state} />
 
       <div className="panel ending-card">
-        <div className="ending-title">這一筆訂單，大家的處境</div>
-        {ROLE_ORDER.map((id) => {
+        <div className="ending-title">這一筆訂單，{game.cast.length} 個人的處境</div>
+        {ROLE_ORDER.filter((id) => game.cast.includes(id)).map((id) => {
           const who = roles.find((x) => x.id === id)!
           return (
             <p className="ending-story" key={id}>

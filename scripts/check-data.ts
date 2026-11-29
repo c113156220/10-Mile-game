@@ -6,7 +6,7 @@
  */
 import { roleIntros, roleReport, ROLE_ORDER, rounds } from '../src/data/shared'
 import { roles } from '../src/data/roles'
-import { decideOutcome, newSharedGame, playerInRound, resolveRound } from '../src/engine/shared'
+import { decideOutcome, drawCast, newSharedGame, playerInRound, resolveRound } from '../src/engine/shared'
 
 let errors = 0
 const fail = (m: string) => {
@@ -35,12 +35,21 @@ for (const id of ROLE_ORDER) {
   if (!rounds.some((_, i) => playerInRound(i, id))) fail(`${id} 沒有出現在任何一輪`)
 }
 
+// 隨機出場：每局 3～7 位電腦角色（含玩家共 4～8 位），玩家一定在
+for (const id of ROLE_ORDER) {
+  for (let t = 0; t < 200; t++) {
+    const cast = drawCast(id)
+    if (!cast.includes(id)) fail(`${id} 的出場名單沒有玩家自己`)
+    if (cast.length - 1 < 3 || cast.length - 1 > 7) fail(`${id} 的電腦角色數 ${cast.length - 1} 不在 3～7`)
+  }
+}
+
 const all = new Set<string>()
 for (const id of ROLE_ORDER) {
   const seen = new Set<string>()
   const line: string[] = []
   for (const pick of [0, 1, 2] as const) {
-    let g = newSharedGame(id)
+    let g = newSharedGame(id, [...ROLE_ORDER])
     rounds.forEach((_, i) => {
       g = resolveRound(g, i, playerInRound(i, id) ? pick : undefined)
     })

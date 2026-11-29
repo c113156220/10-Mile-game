@@ -14,6 +14,8 @@ interface Props {
   player: Role
   actor: Role
   state: SState
+  /** 這一局有出場的角色 */
+  cast: RoleId[]
   /** 這一輪已結算時才有值 */
   entry?: HistoryEntry
   onPick: (i: 0 | 1 | 2) => void
@@ -26,12 +28,12 @@ const nameOf = (id: string) => roles.find((r) => r.id === id)?.name ?? id
  * 一輪決策。主角是這一輪的決定者；同輪的其他角色也遇到同一件事，可以選自己的做法（立場對應主角的 A／B／C）。
  * 玩家在這一輪時由玩家選；不在時由規則決定，結果直接顯示。
  */
-export default function RoundScreen({ roundIndex, player, actor, state, entry, onPick, onNext }: Props) {
+export default function RoundScreen({ roundIndex, player, actor, state, cast, entry, onPick, onNext }: Props) {
   const round = rounds[roundIndex]
   const [ready, setReady] = useState(false)
   const isLast = roundIndex === rounds.length - 1
   const chosen = entry ? round.options[entry.optionIndex] : null
-  const coIds = Object.keys(round.co ?? {}) as RoleId[]
+  const coIds = (Object.keys(round.co ?? {}) as RoleId[]).filter((id) => cast.includes(id))
   const myCo = round.co?.[player.id as RoleId]
   const mine = actor.id === player.id || Boolean(myCo)
   const sceneIds = [actor.id, ...coIds, ...(mine ? [] : [player.id])]
