@@ -8,7 +8,7 @@ export type Backdrop = 'field' | 'farm' | 'phone' | 'path'
  */
 export default function Scene({ children, tall = false, backdrop = 'field' }: { children?: ReactNode; tall?: boolean; backdrop?: Backdrop }) {
   return (
-    <div className={`scene scene-${backdrop}${tall ? ' scene-tall' : ''}`} aria-hidden="true">
+    <div className={`scene bd-${backdrop}${tall ? ' scene-tall' : ''}`} aria-hidden="true">
       {backdrop === 'phone' ? (
         <>
           <div className="phone">
