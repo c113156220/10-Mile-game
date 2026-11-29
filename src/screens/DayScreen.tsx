@@ -87,7 +87,7 @@ export default function DayScreen({ roleId, onRestart }: { roleId: RoleId; onRes
         </span>
       </div>
       <SharedMeters state={state} deltas={current?.effect} />
-      <Scene>
+      <Scene backdrop={scene.backdrop}>
         <div className="duo">
           {scene.roleIds.map((id) => {
             const r = roles.find((x) => x.id === id)

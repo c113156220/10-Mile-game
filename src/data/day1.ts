@@ -27,6 +27,8 @@ export const day1Intros: Record<RoleId, string> = {
 
 export interface Scene {
   id: 'A' | 'B' | 'C'
+  /** 場景背景 */
+  backdrop: 'farm' | 'phone' | 'path'
   title: string
   place: string
   narration: string
@@ -45,6 +47,7 @@ export interface Scene {
 export const scenes: Scene[] = [
   {
     id: 'A',
+    backdrop: 'farm',
     title: '田邊協調',
     place: '田邊',
     narration: '群組跳出 50 份訂單。小農、經營者和社員在田邊碰頭，討論這一檔怎麼辦。',
@@ -76,6 +79,7 @@ export const scenes: Scene[] = [
   },
   {
     id: 'B',
+    backdrop: 'phone',
     title: '訂購頁搶購',
     place: '訂購頁面',
     narration: '訂購頁跳出「限量」。消費者、上班族和家長同時在看，有人想搶，有人願意等。',
@@ -107,6 +111,7 @@ export const scenes: Scene[] = [
   },
   {
     id: 'C',
+    backdrop: 'path',
     title: '田邊散步',
     place: '田邊小路',
     narration: '田邊小路上，散步的退休居民遇到來做報告的大學生，看到合作社忙成一團。',
