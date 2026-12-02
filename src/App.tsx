@@ -12,20 +12,38 @@ import SharedEventScreen from './screens/SharedEventScreen'
 import StartScreen from './screens/StartScreen'
 import StoryPickScreen from './screens/StoryPickScreen'
 import StoryScreen from './screens/StoryScreen'
+import AllocGame from './life/AllocGame'
+import CrisisGame from './life/CrisisGame'
+import { addExp } from './life/exp'
+import LifePick from './life/LifePick'
+import LifeReport from './life/LifeReport'
+import VoteGame from './life/VoteGame'
+import type { EventKind, LifeResult } from './life/types'
 
-type Screen = 'start' | 'draw' | 'pick' | 'story' | 'event' | 'round' | 'report'
+type Screen = 'start' | 'draw' | 'pick' | 'story' | 'event' | 'round' | 'report' | 'life-pick' | 'life-play' | 'life-report'
 
 /**
  * 期末版：抽一個角色 → 選一個故事 → 共同事件 × 四輪決策 → 影響報告（簡報第 8～10、18、20 頁）。
  * 4 個故事、8 個角色，每局玩家加 3～7 位電腦角色；主要數值為生活餘裕、社群連結、資源效率。
  * 較早的單人事件版與兩兩對話版（data/ 與 screens/ 內的其他檔案）仍保留在專案中，目前不使用。
  */
+/** 新竹生活：依事件的玩法選對應的畫面 */
+function LifePlay({ kind, onFinish }: { kind: EventKind; onFinish: (r: LifeResult) => void }) {
+  if (kind === 'vote') return <VoteGame onFinish={onFinish} />
+  if (kind === 'alloc') return <AllocGame onFinish={onFinish} />
+  return <CrisisGame onFinish={onFinish} />
+}
+
 export default function App() {
   const [screen, setScreen] = useState<Screen>('start')
   const [roleId, setRoleId] = useState('farmer')
   const [storyId, setStoryId] = useState(stories[0].id)
   const [game, setGame] = useState<SharedGame | null>(null)
   const [round, setRound] = useState(0)
+  const [lifeKind, setLifeKind] = useState<EventKind>('vote')
+  const [lifeRun, setLifeRun] = useState(0)
+  const [lifeResult, setLifeResult] = useState<LifeResult | null>(null)
+  const [expTotal, setExpTotal] = useState(0)
   const [progress, setProgress] = useState<Saved>({ roles: [], outcomes: [], stories: [] })
 
   const story = stories.find((s) => s.id === storyId) ?? stories[0]
@@ -65,7 +83,40 @@ export default function App() {
 
   return (
     <main className="app">
-      {screen === 'start' && <StartScreen onStart={() => setScreen('draw')} />}
+      {screen === 'start' && <StartScreen onStart={() => setScreen('life-pick')} onClassic={() => setScreen('draw')} />}
+      {screen === 'life-pick' && (
+        <LifePick
+          onPick={(k) => {
+            setLifeKind(k)
+            setLifeRun((n) => n + 1)
+            setScreen('life-play')
+          }}
+          onBack={() => setScreen('start')}
+        />
+      )}
+      {screen === 'life-play' && (
+        <LifePlay
+          key={`${lifeKind}-${lifeRun}`}
+          kind={lifeKind}
+          onFinish={(r) => {
+            setExpTotal(addExp(r.exp))
+            setLifeResult(r)
+            setScreen('life-report')
+          }}
+        />
+      )}
+      {screen === 'life-report' && lifeResult && (
+        <LifeReport
+          result={lifeResult}
+          expTotal={expTotal}
+          onAgain={() => {
+            setLifeRun((n) => n + 1)
+            setScreen('life-play')
+          }}
+          onPick={() => setScreen('life-pick')}
+          onHome={() => setScreen('start')}
+        />
+      )}
       {screen === 'draw' && <RoleDrawScreen onStart={begin} />}
       {screen === 'pick' && <StoryPickScreen role={role} onPick={startStory} onBack={() => setScreen('draw')} />}
       {screen === 'story' && game && <StoryScreen role={role} intro={story.intros[role.id as keyof typeof story.intros]} onContinue={() => setScreen('event')} />}

@@ -204,3 +204,26 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .scene-cloud, .scene-sun, .scene-field i, .tree, .phone-row em, .duo > * { animation: none !important; }
 }
+
+/* 新竹生活：投票、資源分配、危機 */
+.vote-row { margin: 6px 0; font-size: 14px; line-height: 1.5; }
+.vote-row small { font-size: 13px; opacity: 0.85; }
+.chip { display: inline-block; min-width: 40px; text-align: center; margin-right: 6px; padding: 0 6px; font-size: 12px; font-weight: 700; border: 2px solid var(--brown); background: var(--white); }
+.chip-yes { background: #cfe0c2; }
+.chip-no { background: #f0c9b8; }
+.chip-abs { background: #e8dfc0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.chip-btn { font: inherit; font-size: 14px; padding: 4px 10px; border: 3px solid var(--brown); background: var(--white); color: var(--brown); cursor: pointer; }
+.chip-btn.on { background: var(--forest); color: var(--cream); }
+.alloc-row { display: flex; align-items: center; gap: 6px; margin: 8px 0; }
+.alloc-name { flex: 1.3; font-size: 14px; font-weight: 700; line-height: 1.3; min-width: 0; }
+.alloc-name small { display: block; font-size: 11px; font-weight: 400; opacity: 0.8; }
+.alloc-bar { flex: 1; height: 14px; border: 3px solid var(--brown); background: #e8dfc0; }
+.alloc-bar div { height: 100%; background: var(--orange); transition: width 0.2s steps(5); }
+.alloc-num { width: 22px; text-align: right; font-weight: 700; }
+.stepper { width: 32px; height: 32px; font: inherit; font-size: 18px; border: 3px solid var(--brown); background: var(--white); color: var(--brown); cursor: pointer; }
+.stepper:disabled { opacity: 0.4; cursor: default; }
+.timer { height: 12px; border: 3px solid var(--brown); background: #e8dfc0; }
+.timer div { height: 100%; background: var(--orange); transition: width 1s linear; }
+.chat { margin: 4px 0; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .alloc-bar div, .timer div { transition: none; } }
