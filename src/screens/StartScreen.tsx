@@ -2,7 +2,7 @@ import PixelCharacter from '../components/PixelCharacter'
 import Scene from '../components/Scene'
 import { roles } from '../data/roles'
 
-export default function StartScreen({ onStart, onClassic }: { onStart: () => void; onClassic?: () => void }) {
+export default function StartScreen({ onStart, onLife, onClassic }: { onStart: () => void; onLife?: () => void; onClassic?: () => void }) {
   const farmer = roles[0]
   return (
     <div className="screen center">
@@ -11,10 +11,15 @@ export default function StartScreen({ onStart, onClassic }: { onStart: () => voi
       <Scene tall>
         <PixelCharacter look={farmer.look} size={96} />
       </Scene>
-      <p className="lead">新竹的生活裡，合作社每天都有要一起決定的事。</p>
+      <p className="lead">颱風過後，合作社裡每個人都有自己的難處，也有自己的說法。</p>
       <button type="button" className="btn btn-primary" onClick={onStart}>
         開始遊戲
       </button>
+      {onLife && (
+        <button type="button" className="btn btn-secondary" onClick={onLife}>
+          新竹生活：三種玩法範例
+        </button>
+      )}
       {onClassic && (
         <button type="button" className="btn btn-secondary" onClick={onClassic}>
           舊版：8 角色四輪決策

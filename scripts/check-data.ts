@@ -9,6 +9,8 @@ import { M_KEYS, ROLE_ORDER } from '../src/data/shared'
 import { roles } from '../src/data/roles'
 import { stories } from '../src/data/stories'
 import { decideOutcome, drawCast, newSharedGame, playerInRound, resolveRound } from '../src/engine/shared'
+import { BYSTANDERS, GROUPS, PEOPLE, STORIES, TRUNK } from '../src/typhoon/data'
+import type { Node, VoterId } from '../src/typhoon/types'
 
 let errors = 0
 const fail = (m: string) => {
@@ -67,6 +69,62 @@ for (const st of stories) {
   }
   console.log(`${tag}可得到 ${all.size} / ${outcomes.length} 種共同結果`)
   if (all.size < 3) fail(`${tag}共同結果少於 3 種`)
+}
+
+// ===== 颱風故事 =====
+const walk = (nodes: Node[], f: (n: Node) => void) =>
+  nodes.forEach((n) => {
+    f(n)
+    if (n.k === 'pick') n.opts.forEach((o) => walk(o.then, f))
+    if (n.k === 'tap') n.items.forEach((i) => walk(i.then, f))
+  })
+const checkWho = (nodes: Node[], tag: string) =>
+  walk(nodes, (n) => {
+    if (n.k === 'say' && n.who && !PEOPLE[n.who]) fail(`${tag}：找不到說話的人 ${n.who}`)
+    if (n.k === 'bg') (n.cast ?? []).forEach((c) => !PEOPLE[c] && fail(`${tag}：找不到場上的人 ${c}`))
+  })
+checkWho(TRUNK, '共用開場')
+BYSTANDERS.forEach((b) => !PEOPLE[b.id] && fail(`路人 ${b.id} 不存在`))
+GROUPS.forEach((g) => !PEOPLE[g.person] && fail(`群體 ${g.id} 的人不存在`))
+if (GROUPS.length !== 8) fail('群體不是 8 個')
+
+const VOTERS: VoterId[] = ['manager', 'abin', 'laolin', 'xiaowen']
+for (const [key, st] of Object.entries(STORIES)) {
+  const tag = `[颱風・${key}] `
+  checkWho(st.nodes, tag)
+  checkWho(st.speak, tag)
+  for (const v of VOTERS) {
+    const c = st.voters.find((x) => x.id === v)
+    if (!c) {
+      fail(`${tag}缺少有票者 ${v}`)
+      continue
+    }
+    const d = c.options.map((o) => o.delta).sort((a, b) => b - a).join(',')
+    if (d !== '2,1,-1') fail(`${tag}${v} 的三個回應應為 +2、+1、-1，目前 ${d}`)
+    if (!st.reactions[v]) fail(`${tag}缺少 ${v} 的最後反應`)
+  }
+  if (!PEOPLE[st.ally.id]) fail(`${tag}幫腔的人不存在`)
+  // 窮舉：3 輪，每輪談一位有票者並選一種回應，或請盟友幫腔一次；起始態度取最低與最高兩種情況
+  const seen = new Set<string>()
+  const start = Object.fromEntries(st.voters.map((v) => [v.id, v.start])) as Record<VoterId, number>
+  const clamp = (n: number) => Math.max(-2, Math.min(2, n))
+  const result = (s: Record<VoterId, number>) => {
+    const agree = VOTERS.filter((v) => s[v] >= 1).length
+    return agree >= 3 ? 'carry' : agree === 2 ? 'study' : 'alone'
+  }
+  const rec = (round: number, s: Record<VoterId, number>, done: VoterId[], ally: boolean) => {
+    if (round === 3) {
+      seen.add(result(s))
+      return
+    }
+    for (const v of VOTERS.filter((x) => !done.includes(x)))
+      for (const o of st.voters.find((x) => x.id === v)!.options) rec(round + 1, { ...s, [v]: clamp(s[v] + o.delta) }, [...done, v], ally)
+    if (!ally) for (const v of VOTERS) rec(round + 1, { ...s, [v]: clamp(s[v] + 1) }, done, true)
+  }
+  rec(0, start, [], false)
+  console.log(`${tag}可得到的結局：${[...seen].join('、')}`)
+  if (seen.size < 3) fail(`${tag}說服結果不足 3 種`)
+  for (const id of ['carry', 'study', 'alone'] as const) if (!st.outcomes[id]) fail(`${tag}缺少結局 ${id}`)
 }
 
 if (errors) throw new Error(`共 ${errors} 個問題`)

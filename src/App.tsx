@@ -18,9 +18,13 @@ import { addExp } from './life/exp'
 import LifePick from './life/LifePick'
 import LifeReport from './life/LifeReport'
 import VoteGame from './life/VoteGame'
+import TyphoonDraw from './typhoon/TyphoonDraw'
+import TyphoonPlay from './typhoon/TyphoonPlay'
+import TyphoonReport from './typhoon/TyphoonReport'
+import type { TyphoonResult } from './typhoon/types'
 import type { EventKind, LifeResult } from './life/types'
 
-type Screen = 'start' | 'draw' | 'pick' | 'story' | 'event' | 'round' | 'report' | 'life-pick' | 'life-play' | 'life-report'
+type Screen = 'start' | 'draw' | 'pick' | 'story' | 'event' | 'round' | 'report' | 'life-pick' | 'life-play' | 'life-report' | 'ty-draw' | 'ty-play' | 'ty-report'
 
 /**
  * 期末版：抽一個角色 → 選一個故事 → 共同事件 × 四輪決策 → 影響報告（簡報第 8～10、18、20 頁）。
@@ -44,6 +48,9 @@ export default function App() {
   const [lifeRun, setLifeRun] = useState(0)
   const [lifeResult, setLifeResult] = useState<LifeResult | null>(null)
   const [expTotal, setExpTotal] = useState(0)
+  const [tyGroup, setTyGroup] = useState<'student' | 'cafe'>('student')
+  const [tyRun, setTyRun] = useState(0)
+  const [tyResult, setTyResult] = useState<TyphoonResult | null>(null)
   const [progress, setProgress] = useState<Saved>({ roles: [], outcomes: [], stories: [] })
 
   const story = stories.find((s) => s.id === storyId) ?? stories[0]
@@ -83,7 +90,40 @@ export default function App() {
 
   return (
     <main className="app">
-      {screen === 'start' && <StartScreen onStart={() => setScreen('life-pick')} onClassic={() => setScreen('draw')} />}
+      {screen === 'start' && <StartScreen onStart={() => setScreen('ty-draw')} onLife={() => setScreen('life-pick')} onClassic={() => setScreen('draw')} />}
+      {screen === 'ty-draw' && (
+        <TyphoonDraw
+          onStart={(g) => {
+            setTyGroup(g)
+            setTyRun((n) => n + 1)
+            setScreen('ty-play')
+          }}
+          onBack={() => setScreen('start')}
+        />
+      )}
+      {screen === 'ty-play' && (
+        <TyphoonPlay
+          key={`${tyGroup}-${tyRun}`}
+          group={tyGroup}
+          onFinish={(r) => {
+            setExpTotal(addExp(r.exp))
+            setTyResult(r)
+            setScreen('ty-report')
+          }}
+        />
+      )}
+      {screen === 'ty-report' && tyResult && (
+        <TyphoonReport
+          result={tyResult}
+          expTotal={expTotal}
+          onAgain={() => {
+            setTyRun((n) => n + 1)
+            setScreen('ty-play')
+          }}
+          onDraw={() => setScreen('ty-draw')}
+          onHome={() => setScreen('start')}
+        />
+      )}
       {screen === 'life-pick' && (
         <LifePick
           onPick={(k) => {
