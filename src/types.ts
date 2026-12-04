@@ -72,6 +72,9 @@ export interface Role {
   look: PixelLook
 }
 
+/** 角色表情 */
+export type Mood = 'normal' | 'happy' | 'worried' | 'angry' | 'surprised' | 'sad'
+
 export interface PixelLook {
   hat?: 'straw' | 'headband' | 'cap'
   shirt: string

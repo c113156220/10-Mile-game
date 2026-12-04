@@ -1,5 +1,6 @@
 import type { MState } from '../data/shared'
 import { roles } from '../data/roles'
+import type { Mood } from '../types'
 import type { Group, Node, Person, ProtagonistStory } from './types'
 
 const m = (balance: number, community: number, efficiency: number): MState => ({ balance, community, efficiency })
@@ -9,17 +10,17 @@ const look = (id: string) => roles.find((r) => r.id === id)!.look
 export const PEOPLE: Record<string, Person> = {
   farmer: { id: 'farmer', name: '小農', group: 'farmer', look: look('farmer') },
   manager: { id: 'manager', name: '經營者', group: 'manager', look: look('manager') },
-  xiaowen: { id: 'xiaowen', name: '小雯', group: 'member', look: { shirt: '#A8B99A', pants: '#426B53', accessory: 'bag' } },
-  abin: { id: 'abin', name: '阿彬', group: 'member', look: { hat: 'cap', shirt: '#6A93B3', pants: '#3E2D28' } },
-  laolin: { id: 'laolin', name: '老林', group: 'member', look: { shirt: '#80634C', pants: '#3E2D28', accessory: 'tie' } },
-  xiaoyu: { id: 'xiaoyu', name: '小宇', group: 'student', look: look('student') },
-  cafe: { id: 'cafe', name: '拾光咖啡館', group: 'cafe', look: { shirt: '#8B5E3C', pants: '#3E2D28', accessory: 'basket' } },
-  akai: { id: 'akai', name: '阿凱', group: 'worker', look: look('worker') },
-  amy: { id: 'amy', name: 'Amy', group: 'worker', look: { shirt: '#C9A0B4', pants: '#3E2D28', accessory: 'phone' } },
-  mama: { id: 'mama', name: '林媽媽', group: 'parent', look: look('parent') },
-  ade: { id: 'ade', name: '阿德', group: 'parent', look: { shirt: '#4F7A8A', pants: '#3E2D28', accessory: 'backpack' } },
-  zhoubo: { id: 'zhoubo', name: '周伯', group: 'retiree', look: look('retiree') },
-  wang: { id: 'wang', name: '王阿姨', group: 'retiree', look: { shirt: '#B98BA0', pants: '#3E2D28', accessory: 'bag' } },
+  xiaowen: { id: 'xiaowen', tag: '社員', name: '小雯', group: 'member', look: { shirt: '#A8B99A', pants: '#426B53', accessory: 'bag' } },
+  abin: { id: 'abin', tag: '社員', name: '阿彬', group: 'member', look: { hat: 'cap', shirt: '#6A93B3', pants: '#3E2D28' } },
+  laolin: { id: 'laolin', tag: '社員', name: '老林', group: 'member', look: { shirt: '#80634C', pants: '#3E2D28', accessory: 'tie' } },
+  xiaoyu: { id: 'xiaoyu', tag: '大學生', name: '小宇', group: 'student', look: look('student') },
+  cafe: { id: 'cafe', tag: '漂書站主人', name: '拾光咖啡館', group: 'cafe', look: { shirt: '#8B5E3C', pants: '#3E2D28', accessory: 'basket' } },
+  akai: { id: 'akai', tag: '上班族', name: '阿凱', group: 'worker', look: look('worker') },
+  amy: { id: 'amy', tag: '上班族', name: 'Amy', group: 'worker', look: { shirt: '#C9A0B4', pants: '#3E2D28', accessory: 'phone' } },
+  mama: { id: 'mama', tag: '家長', name: '林媽媽', group: 'parent', look: look('parent') },
+  ade: { id: 'ade', tag: '家長', name: '阿德', group: 'parent', look: { shirt: '#4F7A8A', pants: '#3E2D28', accessory: 'backpack' } },
+  zhoubo: { id: 'zhoubo', tag: '退休居民', name: '周伯', group: 'retiree', look: look('retiree') },
+  wang: { id: 'wang', tag: '退休居民', name: '王阿姨', group: 'retiree', look: { shirt: '#B98BA0', pants: '#3E2D28', accessory: 'bag' } },
 }
 
 /** 8 個群體。第一階段只有大學生與漂書站主人有完整故事。 */
@@ -34,6 +35,12 @@ export const GROUPS: Group[] = [
   { id: 'cafe', name: '漂書站主人', relation: '店家，合作夥伴', vote: false, person: 'cafe', playable: true },
 ]
 
+/** 名字加角色，例如「小雯・社員」 */
+export const labelOf = (id: string) => {
+  const p = PEOPLE[id]
+  return p ? (p.tag ? `${p.name}・${p.tag}` : p.name) : id
+}
+
 export const groupOf = (id: string) => GROUPS.find((g) => g.id === id)!
 
 /** 聊聊現場多出來的一位：開場補一句話。 */
@@ -47,15 +54,17 @@ export const BYSTANDERS: { id: string; line: string }[] = [
 ]
 
 const S = (text: string): Node => ({ k: 'say', text })
-const W = (who: string, text: string): Node => ({ k: 'say', who, text })
+const W = (who: string, text: string, mood?: Mood): Node => ({ k: 'say', who, text, mood })
 
-/** 兩條故事共用的開場：颱風夜、田邊、群組公告。 */
+/** 兩條故事共用的開場：字卡、颱風夜、田邊、群組公告。 */
 export const TRUNK: Node[] = [
+  { k: 'title', lines: ['某年九月', '一個颱風過境新竹的週末', '這是十里方圓合作社的一段日子'] },
   { k: 'bg', bg: 'night', cast: [] },
   S('颱風在深夜登陸新竹。風從窗縫鑽進來，像哨子一樣，雨打在鐵皮屋頂上，一陣緊過一陣。'),
   S('遠處的路燈閃了兩下，熄了。'),
   { k: 'bg', bg: 'field', cast: ['farmer'] },
   S('天亮了，雲散得很快，天空藍得有些刺眼。'),
+  W('farmer', '……', 'worried'),
   S('小農踩著泥濘走到田邊，腳步越來越慢。稻穗一整片被壓彎，有的已經泡進水裡。'),
   {
     k: 'tap',
@@ -65,21 +74,33 @@ export const TRUNK: Node[] = [
       { label: '棚架', x: 72, y: 58, then: [S('棚架斷了兩根柱子，修繕費又要多一筆。')] },
     ],
   },
-  W('farmer', '這批……只剩一半了。'),
-  { k: 'bg', bg: 'phone', cast: [], phoneTitle: '合作社群組' },
-  W('farmer', '（傳到群組）這批稻子倒了一半，原本答應的量，可能湊不齊。'),
-  W('manager', '收到，你先顧自己，我們來想辦法。'),
-  W('xiaowen', '要不要發共購？像之前那樣。'),
-  W('manager', '好，今天就發。'),
-  S('公告出現了：《風雨過後，更需要彼此》。本月每月共同購買，社員價、附免稅發票，不設成團門檻，限正式社員下單。'),
+  W('farmer', '這批……只剩一半了。', 'sad'),
+  {
+    k: 'chat',
+    title: '十里方圓・大家的群組',
+    msgs: [
+      { who: 'farmer', text: '這批稻子倒了一半，原本答應的量，可能湊不齊。', mood: 'sad' },
+      { who: 'manager', text: '收到，你先顧自己，我們來想辦法。' },
+      { who: 'xiaowen', text: '要不要發共購？像之前那樣。' },
+      { who: 'manager', text: '好，今天就發。', mood: 'happy' },
+      {
+        who: 'manager',
+        post: {
+          title: '《風雨過後，更需要彼此》',
+          lines: ['本月每月共同購買・新竹米', '社員價，附免稅發票', '不設成團門檻'],
+          badge: '限正式社員下單',
+        },
+      },
+    ],
+  },
 ]
 
 export const talkOpening = (bystander: (typeof BYSTANDERS)[number]): Node[] => [
   S('週四晚上，水木書苑的咖啡廳亮著燈。椅子圍成一圈，桌上放著熱茶，窗外的風又起來了，但沒有雨。'),
-  W('xiaowen', '謝謝大家來。這次共購很多人下單，我想聊聊：下次風來的時候，我們能不能做得更好？'),
-  W('farmer', '我很感謝大家。可是我在想，是不是永遠只有同一批人在幫忙？'),
+  W('xiaowen', '謝謝大家來。這次共購很多人下單，我想聊聊：下次風來的時候，我們能不能做得更好？', 'happy'),
+  W('farmer', '我很感謝大家。可是我在想，是不是永遠只有同一批人在幫忙？', 'sad'),
   W(bystander.id, bystander.line),
-  W('manager', '說到這個……這次訂單一進來，對帳全靠人工，我們人力真的吃緊。'),
+  W('manager', '說到這個……這次訂單一進來，對帳全靠人工，我們人力真的吃緊。', 'worried'),
 ]
 
 
@@ -90,19 +111,27 @@ export const STORIES: Record<'student' | 'cafe', ProtagonistStory> = {
     tagline: '想買那批米，卻被擋在門外。',
     castExtra: ['cafe'],
     nodes: [
-      { k: 'bg', bg: 'phone', cast: [], phoneTitle: '十里方圓' },
-      S('小宇用 LINE 登入網站，找到那批新竹米，按下「購買」。'),
-      S('畫面跳出一行字：「此商品限正式社員」。'),
+      { k: 'bg', bg: 'phone', cast: [], phoneTitle: '十里方圓', view: 'shop' },
+      S('小宇用 LINE 登入網站，找到那批新竹米。'),
       {
         k: 'tap',
         prompt: '點點看手機畫面',
         items: [
-          { label: '再試一次', x: 30, y: 42, then: [S('還是一樣。他連按了兩次，畫面一動也不動。')] },
+          {
+            label: '購買',
+            x: 50,
+            y: 69,
+            then: [{ k: 'toast', text: '此商品限正式社員' }, W('xiaoyu', '……咦？', 'surprised')],
+          },
           {
             label: '入社說明',
-            x: 70,
-            y: 64,
-            then: [S('入社要讀「合作社十講」，通過 10 題測驗（80 分及格），並繳納股金，每股 500 元。小宇算了算這週的伙食費。')],
+            x: 50,
+            y: 82,
+            then: [
+              { k: 'toast' },
+              S('入社要讀「合作社十講」，通過 10 題測驗（80 分及格），並繳納股金，每股 500 元。小宇算了算這週的伙食費。'),
+              W('xiaoyu', '五百……', 'worried'),
+            ],
           },
         ],
       },
@@ -117,7 +146,16 @@ export const STORIES: Record<'student' | 'cafe', ProtagonistStory> = {
           },
           {
             text: '去問群組，有沒有別的辦法。',
-            then: [W('xiaowen', '我去年也繳過，你可以來聊聊那天跟大家說說看。')],
+            then: [
+              {
+                k: 'chat',
+                title: '十里方圓・大家的群組',
+                msgs: [
+                  { who: 'xiaoyu', text: '請問……非社員有什麼辦法買那批米嗎？' },
+                  { who: 'xiaowen', text: '我去年也繳過。你可以來聊聊那天，跟大家說說看。', mood: 'happy' },
+                ],
+              },
+            ],
             stance: { xiaowen: 1 },
           },
           {
@@ -126,10 +164,19 @@ export const STORIES: Record<'student' | 'cafe', ProtagonistStory> = {
           },
         ],
       },
-      S('群組裡，小雯貼出永續聊聊的報名連結：「週四晚上，主題：颱風之後，我們能做什麼？非社員也可以來。」'),
-      S('小宇看了一眼，按下報名。'),
+      {
+        k: 'chat',
+        title: '十里方圓・大家的群組',
+        msgs: [
+          {
+        who: 'xiaowen',
+        post: { title: '永續聊聊・報名中', lines: ['週四晚上・水木書苑', '主題：颱風之後，我們能做什麼？'], badge: '非社員也可以來' },
+      },
+        ],
+      },
+      W('xiaoyu', '……去看看吧。', 'normal'),
     ],
-    speak: [
+        speak: [
       S('小宇坐在角落，手心有點冒汗。'),
       {
         k: 'pick',
@@ -137,12 +184,12 @@ export const STORIES: Record<'student' | 'cafe', ProtagonistStory> = {
         opts: [
           {
             text: '直接說出自己的處境。',
-            then: [W('xiaoyu', '我這次想買那批米，被擋在外面：我不是社員。入社要 500 元，還要考試，對學生來說真的有點重。')],
+            then: [W('xiaoyu', '我這次想買那批米，被擋在外面：我不是社員。入社要 500 元，還要考試，對學生來說真的有點重。', 'worried')],
             stance: { xiaowen: 1 },
           },
           {
             text: '先問大家有沒有遇過一樣的事。',
-            then: [W('xiaoyu', '請問，有沒有人這次也想幫忙，卻發現自己不是社員？我是其中一個。')],
+            then: [W('xiaoyu', '請問，有沒有人這次也想幫忙，卻發現自己不是社員？我是其中一個。', 'worried')],
             stance: { abin: 1 },
           },
         ],
@@ -240,20 +287,43 @@ export const STORIES: Record<'student' | 'cafe', ProtagonistStory> = {
           { label: '櫃檯', x: 74, y: 66, then: [S('櫃檯上擺著幾張小卡。客人大多是附近居民和學生，沒有一位是社員。')] },
         ],
       },
-      S('手機亮了，共購公告彈出來。店主想把新竹米擺在櫃檯，讓客人看看。可是他點進去，上面寫著：「限正式社員下單。」'),
-      W('cafe', '我的客人，大多不是社員啊……'),
+      { k: 'bg', bg: 'phone', cast: [], phoneTitle: '十里方圓', view: 'shop', toast: '限正式社員下單' },
+      S('店主想把新竹米擺在櫃檯，讓客人看看。可是點進去，畫面上寫著：「限正式社員下單」。'),
+      W('cafe', '我的客人，大多不是社員啊……', 'worried'),
+      { k: 'bg', bg: 'cafe', cast: ['cafe'] },
       {
         k: 'pick',
         prompt: '店主要怎麼辦？',
         opts: [
           {
             text: '帶著這個問題去聊聊。',
-            then: [S('群組裡，小雯貼出永續聊聊的報名連結。店主按下報名。')],
+            then: [
+              {
+                k: 'chat',
+                title: '十里方圓・大家的群組',
+                msgs: [
+                  {
+        who: 'xiaowen',
+        post: { title: '永續聊聊・報名中', lines: ['週四晚上・水木書苑', '主題：颱風之後，我們能做什麼？'], badge: '非社員也可以來' },
+      },
+                ],
+              },
+              S('店主按下報名。'),
+            ],
             stance: { xiaowen: 1 },
           },
           {
             text: '先去問經營者，咖啡館能不能當取貨點。',
-            then: [W('manager', '取貨點？我們現在都在清大校內，外面沒有先例。你週四來聊聊，大家一起想。')],
+            then: [
+              {
+                k: 'chat',
+                title: '經營者',
+                msgs: [
+                  { who: 'cafe', text: '請問咖啡館可以當共購的取貨點嗎？' },
+                  { who: 'manager', text: '取貨點？我們現在都在清大校內，外面沒有先例。你週四來聊聊，大家一起想。', mood: 'worried' },
+                ],
+              },
+            ],
             stance: { manager: 1 },
           },
           {
@@ -263,7 +333,7 @@ export const STORIES: Record<'student' | 'cafe', ProtagonistStory> = {
         ],
       },
     ],
-    speak: [
+        speak: [
       S('店主坐在圈邊，手上握著還沒喝的熱茶。'),
       {
         k: 'pick',
@@ -271,12 +341,12 @@ export const STORIES: Record<'student' | 'cafe', ProtagonistStory> = {
         opts: [
           {
             text: '說出店裡客人的處境。',
-            then: [W('cafe', '我是拾光咖啡館的店主。我店裡的客人大多不是社員，這次想幫忙擺米，卻發現沒有入口。')],
+            then: [W('cafe', '我是拾光咖啡館的店主。我店裡的客人大多不是社員，這次想幫忙擺米，卻發現沒有入口。', 'worried')],
             stance: { xiaowen: 1 },
           },
           {
             text: '先說我能出什麼：場地。',
-            then: [W('cafe', '我是拾光咖啡館的店主。我可以出場地，讓共購多一個取貨的地方，但我的客人大多不是社員，要怎麼參加？')],
+            then: [W('cafe', '我是拾光咖啡館的店主。我可以出場地，讓共購多一個取貨的地方，但我的客人大多不是社員，要怎麼參加？', 'normal')],
             stance: { manager: 1 },
           },
         ],

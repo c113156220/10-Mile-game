@@ -1,12 +1,89 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import Emote from '../components/Emote'
 import PixelCharacter from '../components/PixelCharacter'
-import type { Bg } from './types'
-import { PEOPLE } from './data'
+import type { Mood } from '../types'
+import { PEOPLE, labelOf } from './data'
+import type { Bg, ChatMsg } from './types'
+
+/** 群組訊息的頭像：只畫臉，跟著表情變。 */
+export function Face({ id, size = 30, mood }: { id: string; size?: number; mood?: Mood }) {
+  const p = PEOPLE[id]
+  if (!p) return null
+  return (
+    <span className="st-face" style={{ width: size, height: size * 0.8 }}>
+      <PixelCharacter look={p.look} size={size} crop="face" mood={mood} />
+    </span>
+  )
+}
+
+/** 手機畫面：群組訊息、公告卡片、購買頁都放在這裡。 */
+export function PhoneFrame({ title, children, toast }: { title: string; children: ReactNode; toast?: string }) {
+  return (
+    <div className="st-phoneframe">
+      <div className="st-phonebar">{title}</div>
+      <div className="st-phonebody">{children}</div>
+      {toast && <div className="st-toast">{toast}</div>}
+    </div>
+  )
+}
+
+/** 購買頁：可點的地方直接做在按鈕上，不同螢幕尺寸位置才不會跑掉。 */
+export function ShopView({ onBuy, onJoin }: { onBuy?: () => void; onJoin?: () => void }) {
+  return (
+    <div className="st-shop">
+      <div className="st-rice" />
+      <div className="st-shop-title">風雨過後共購・新竹米</div>
+      <div className="st-shop-tags">
+        <span>每月共同購買</span>
+        <span>社員價</span>
+      </div>
+      {onBuy ? (
+        <button type="button" className="st-buy hot" onClick={onBuy}>購買</button>
+      ) : (
+        <div className="st-buy">購買</div>
+      )}
+      {onJoin ? (
+        <button type="button" className="st-link hot" onClick={onJoin}>如何入社？</button>
+      ) : (
+        <div className="st-link">如何入社？</div>
+      )}
+    </div>
+  )
+}
+
+export function ChatView({ msgs, shown, player }: { msgs: ChatMsg[]; shown: number; player: string }) {
+  return (
+    <div className="st-chat">
+      {msgs.slice(0, shown).map((m, i) => {
+        const mine = m.who === player
+        return (
+          <div key={i} className={`st-msg${mine ? ' mine' : ''}`}>
+            {!mine && <Face id={m.who} mood={m.mood} />}
+            <div className="st-msg-main">
+              {!mine && <span className="st-msg-name">{labelOf(m.who)}</span>}
+              {m.post ? (
+                <div className="st-post">
+                  <b className="st-post-title">{m.post.title}</b>
+                  {m.post.lines.map((l) => (
+                    <span key={l}>{l}</span>
+                  ))}
+                  <em className="st-post-badge">{m.post.badge}</em>
+                </div>
+              ) : (
+                <div className="st-bubbletext">{m.text}</div>
+              )}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
 
 /** 全螢幕場景的背景：純 CSS，不用圖檔。 */
-export function StageBg({ bg, phoneTitle }: { bg: Bg; phoneTitle?: string }) {
+export function StageBg({ bg, phone }: { bg: Bg; phone?: ReactNode }) {
   return (
-    <div className={`st-bg st-${bg}`} aria-hidden="true">
+    <div className={`st-bg st-${bg}`} aria-hidden={bg === 'phone' ? undefined : true}>
       {bg === 'night' && (
         <>
           <div className="st-rain" />
@@ -29,14 +106,7 @@ export function StageBg({ bg, phoneTitle }: { bg: Bg; phoneTitle?: string }) {
           </div>
         </>
       )}
-      {bg === 'phone' && (
-        <div className="st-phoneframe">
-          <div className="st-phonebar">{phoneTitle ?? '十里方圓'}</div>
-          <div className="st-bubble b1" />
-          <div className="st-bubble b2" />
-          <div className="st-bubble b3" />
-        </div>
-      )}
+      {bg === 'phone' && phone}
       {bg === 'talk' && (
         <>
           <div className="st-window"><span /><span /></div>
@@ -67,40 +137,120 @@ export function StageBg({ bg, phoneTitle }: { bg: Bg; phoneTitle?: string }) {
 
 const stanceLabel = (n: number) => (n <= -1 ? '反對' : n === 0 ? '猶豫' : n === 1 ? '傾向' : '支持')
 
-/** 場上的人。有票的人會顯示態度，態度會讓他靠近或轉開。 */
-export function CastRow({
-  cast,
-  speaker,
+/** 一個人：像素角色、名字與角色、態度標籤、頭上的情緒。 */
+function Person({
+  id,
+  size,
+  speaking,
   player,
-  stances,
+  stance,
+  mood,
+  emote,
   pulse,
+  style,
 }: {
+  id: string
+  size: number
+  speaking: boolean
+  player?: string
+  stance?: number
+  mood: Mood
+  emote: boolean
+  pulse: boolean
+  style?: CSSProperties
+}) {
+  const p = PEOPLE[id]
+  if (!p) return null
+  const lean = stance === undefined ? '' : stance >= 1 ? ' lean' : stance <= -1 ? ' away' : ''
+  return (
+    <div className={`st-char${speaking ? ' speaking' : ''}${lean}${pulse ? ' pulse' : ''}`} style={style}>
+      {stance !== undefined && <span className={`st-stance s${Math.max(-1, Math.min(2, stance))}`}>{stanceLabel(stance)}</span>}
+      <span className="st-sprite">
+        <PixelCharacter look={p.look} size={size} mood={mood} />
+        {emote && <Emote key={`${id}-${mood}`} mood={mood} size={Math.max(16, size * 0.4)} />}
+      </span>
+      <span className="st-name">
+        {p.name}
+        {id === player ? '（你）' : ''}
+        {p.tag && <small>{p.tag}</small>}
+      </span>
+    </div>
+  )
+}
+
+interface CastProps {
   cast: string[]
   speaker?: string
   player?: string
   stances?: Record<string, number>
+  moods: Record<string, Mood>
   /** 剛被影響的人：播放一次動作 */
   pulse?: string
-}) {
-  const size = cast.length >= 7 ? 40 : cast.length >= 5 ? 52 : 72
+}
+
+/** 一排站著（田邊、咖啡館等） */
+export function CastRow({ cast, speaker, player, stances, moods, pulse }: CastProps) {
+  const size = cast.length >= 5 ? 52 : 72
   return (
     <div className="st-cast">
-      {cast.map((id) => {
-        const p = PEOPLE[id]
-        if (!p) return null
-        const n = stances?.[id]
-        const mood = n === undefined ? '' : n >= 1 ? ' lean' : n <= -1 ? ' away' : ''
+      {cast.map((id) => (
+        <Person
+          key={id}
+          id={id}
+          size={size}
+          speaking={id === speaker}
+          player={player}
+          stance={stances?.[id]}
+          mood={moods[id] ?? 'normal'}
+          emote={id === speaker || id === pulse}
+          pulse={id === pulse}
+        />
+      ))}
+    </div>
+  )
+}
+
+/** 圍成一圈：你坐在最下面，其他人繞著圓桌。mini 時縮到角落。 */
+export function RingCast({ cast, speaker, player, stances, moods, pulse, mini }: CastProps & { mini?: boolean }) {
+  const n = cast.length
+  // 你固定在最下方，其他人依序繞圈
+  const order = player && cast.includes(player) ? [player, ...cast.filter((c) => c !== player)] : cast
+  return (
+    <div className={`st-ring${mini ? ' mini' : ''}`}>
+      {order.map((id, i) => {
+        const a = (90 + (i * 360) / n) * (Math.PI / 180)
+        const x = 50 + 41 * Math.cos(a)
+        const y = 50 + 34 * Math.sin(a)
         return (
-          <div key={id} className={`st-char${id === speaker ? ' speaking' : ''}${mood}${id === pulse ? ' pulse' : ''}`}>
-            {n !== undefined && <span className={`st-stance s${Math.max(-1, Math.min(2, n))}`}>{stanceLabel(n)}</span>}
-            <PixelCharacter look={p.look} size={size} />
-            <span className="st-name">
-              {p.name}
-              {id === player ? '（你）' : ''}
-            </span>
-          </div>
+          <Person
+            key={id}
+            id={id}
+            size={mini ? 44 : 38}
+            speaking={id === speaker}
+            player={player}
+            stance={mini ? undefined : stances?.[id]}
+            mood={moods[id] ?? 'normal'}
+            emote={!mini && (id === speaker || id === pulse)}
+            pulse={!mini && id === pulse}
+            style={{ left: `${x}%`, top: `${y}%` }}
+          />
         )
       })}
+    </div>
+  )
+}
+
+/** 第一人稱特寫：說話的人面對面看著你，其他人縮在角落。 */
+export function Closeup({ id, mood }: { id: string; mood: Mood }) {
+  const p = PEOPLE[id]
+  if (!p) return null
+  return (
+    <div className="st-close">
+      <div className="st-portrait">
+        <PixelCharacter look={p.look} size={170} mood={mood} />
+        <Emote key={`${id}-${mood}`} mood={mood} size={44} />
+      </div>
+      <div className="st-plate">{labelOf(id)}</div>
     </div>
   )
 }

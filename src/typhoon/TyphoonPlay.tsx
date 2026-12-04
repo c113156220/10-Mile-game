@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTypewriter } from '../components/useTypewriter'
-import { BYSTANDERS, PEOPLE, STORIES, TRUNK, talkOpening } from './data'
-import { CastRow, Hotspot, StageBg, StageFrame } from './Stage'
-import type { Bg, Node, OutcomeDef, TyphoonResult, VoterId } from './types'
+import type { Mood } from '../types'
+import { BYSTANDERS, PEOPLE, STORIES, TRUNK, labelOf, talkOpening } from './data'
+import { CastRow, ChatView, Closeup, Hotspot, PhoneFrame, RingCast, ShopView, StageBg, StageFrame } from './Stage'
+import type { Bg, ChatMsg, Node, OutcomeDef, TyphoonResult, VoterId } from './types'
 
 type Say = Extract<Node, { k: 'say' }>
 type Pick = Extract<Node, { k: 'pick' }>
@@ -11,11 +12,15 @@ type Tap = Extract<Node, { k: 'tap' }>
 const FIXED_TALK = ['xiaowen', 'farmer', 'manager', 'abin', 'laolin']
 const ROUNDS = 3
 const clamp = (n: number) => Math.max(-2, Math.min(2, n))
+/** 有票者的態度會寫在臉上 */
+const stanceMood = (n: number): Mood => (n >= 2 ? 'happy' : n === 1 ? 'normal' : n === 0 ? 'worried' : 'angry')
+const CONCERN_MOOD: Record<VoterId, Mood> = { manager: 'worried', abin: 'worried', laolin: 'normal', xiaowen: 'worried' }
+const replyMood = (voter: VoterId, delta: number): Mood => (delta >= 2 ? 'happy' : delta === 1 ? 'normal' : voter === 'manager' ? 'angry' : 'worried')
 
 /** 打字機對話框：沒打完時點一下顯示全文，打完再點一下繼續。 */
 function Line({ line, player, onNext }: { line: Say; player: string; onNext: () => void }) {
   const { shown, done, skip } = useTypewriter(line.text, 22)
-  const name = line.who ? PEOPLE[line.who]?.name : undefined
+  const name = line.who ? labelOf(line.who) : undefined
   return (
     <button type="button" className="panel dialog st-dialog" onClick={() => (done ? onNext() : skip())}>
       {name ? (
@@ -79,6 +84,11 @@ export default function TyphoonPlay({ group, onFinish }: { group: 'student' | 'c
   const [pick, setPick] = useState<Pick | null>(null)
   const [tap, setTap] = useState<{ node: Tap; left: Tap['items'] } | null>(null)
   const [persuading, setPersuading] = useState(false)
+  const [title, setTitle] = useState<string[] | null>(null)
+  const [chat, setChat] = useState<{ title: string; msgs: ChatMsg[]; n: number; waiting: boolean } | null>(null)
+  const [view, setView] = useState<'shop' | undefined>()
+  const [toast, setToast] = useState<string | undefined>()
+  const [curMood, setCurMood] = useState<Mood>('normal')
   const queue = useRef<Node[]>([])
 
   const [stances, setStances] = useState<Record<VoterId, number>>(() => {
@@ -107,12 +117,35 @@ export default function TyphoonPlay({ group, onFinish }: { group: 'student' | 'c
         setBg(n.bg)
         setCast(n.cast ?? [])
         setPhoneTitle(n.phoneTitle)
+        setView(n.view)
+        setToast(n.toast)
+        setChat(null)
+        continue
+      }
+      if (n.k === 'toast') {
+        setToast(n.text)
         continue
       }
       queue.current = rest
+      if (n.k === 'title') {
+        setLine(null)
+        setTitle(n.lines)
+        return
+      }
+      if (n.k === 'chat') {
+        setLine(null)
+        setSpeaker(undefined)
+        setBg('phone')
+        setCast([])
+        setPhoneTitle(n.title)
+        setView(undefined)
+        setChat({ title: n.title, msgs: n.msgs, n: 1, waiting: true })
+        return
+      }
       if (n.k === 'say') {
         setLine(n)
         setSpeaker(n.who)
+        setCurMood(n.mood ?? 'normal')
         return
       }
       setLine(null)
@@ -143,6 +176,20 @@ export default function TyphoonPlay({ group, onFinish }: { group: 'student' | 'c
 
   const next = () => run(queue.current)
 
+  const advanceChat = () => {
+    if (!chat) return
+    if (chat.n < chat.msgs.length) setChat({ ...chat, n: chat.n + 1 })
+    else {
+      setChat({ ...chat, waiting: false })
+      run(queue.current)
+    }
+  }
+
+  const closeTitle = () => {
+    setTitle(null)
+    run(queue.current)
+  }
+
   const addStance = (s?: Partial<Record<VoterId, number>>) => {
     if (!s) return
     setStances((cur) => {
@@ -172,6 +219,8 @@ export default function TyphoonPlay({ group, onFinish }: { group: 'student' | 'c
   // ---- 說服戰 ----
   const cfg = (id: VoterId) => story.voters.find((v) => v.id === id)!
   const stepRound = () => {
+    setSpeaker(undefined)
+    setPulse(undefined)
     if (round + 1 >= ROUNDS) finish()
     else {
       setRound(round + 1)
@@ -187,6 +236,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: 'student' | 'c
     setAddressed((a) => [...a, voter])
     setPulse(voter)
     setSpeaker(voter)
+    setCurMood(replyMood(voter, o.delta))
     setPhase({ t: 'reply', voter, text: o.reply })
   }
 
@@ -195,6 +245,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: 'student' | 'c
     log.current.push({ who: PEOPLE[story.ally.id].name, text: story.ally.line })
     setPulse(voter)
     setSpeaker(story.ally.id)
+    setCurMood('normal')
     setAllyUsed(true)
     setPhase({ t: 'ally', voter })
   }
@@ -230,16 +281,50 @@ export default function TyphoonPlay({ group, onFinish }: { group: 'student' | 'c
   }
 
   const voterIds = story.voters.map((v) => v.id)
-  const showStance = persuading
-  const stanceMap = showStance ? (stances as Record<string, number>) : undefined
+  const stanceMap = persuading ? (stances as Record<string, number>) : undefined
   const viewCast = bg === 'door' ? [] : cast
+
+  // 每個人的表情：說話的人用台詞的情緒，有票者平常就把態度寫在臉上
+  const moods: Record<string, Mood> = {}
+  viewCast.forEach((id) => {
+    if (id === speaker) moods[id] = curMood
+    else if (persuading && stances[id as VoterId] !== undefined) moods[id] = stanceMood(stances[id as VoterId])
+  })
+  const inTalk = bg === 'talk' && viewCast.length > 0
+  const closeup = inTalk && !!speaker && speaker !== player && viewCast.includes(speaker) && !outcome
+  const castProps = { cast: viewCast, speaker, player, stances: stanceMap, moods, pulse }
+
+  /** 購買頁上的按鈕對應到 tap 節點裡同名的項目 */
+  const shopTap = (label: string) => {
+    const i = tap ? tap.left.findIndex((it) => it.label === label) : -1
+    return i >= 0 ? () => tapItem(i) : undefined
+  }
+
+  const phoneNode =
+    bg === 'phone' ? (
+      <PhoneFrame title={phoneTitle ?? '十里方圓'} toast={toast}>
+        {chat ? <ChatView msgs={chat.msgs} shown={chat.n} player={player} /> : view === 'shop' ? <ShopView onBuy={shopTap('購買')} onJoin={shopTap('入社說明')} /> : null}
+      </PhoneFrame>
+    ) : undefined
 
   return (
     <StageFrame>
+      {title && (
+        <button type="button" className="st-title" onClick={closeTitle}>
+          {title.map((t, i) => (
+            <span key={t} style={{ animationDelay: `${0.4 + i * 1.3}s` }}>
+              {t}
+            </span>
+          ))}
+          <small style={{ animationDelay: `${0.4 + title.length * 1.3}s` }}>點一下開始</small>
+        </button>
+      )}
       <div className="st-view">
-        <StageBg bg={bg} phoneTitle={phoneTitle} />
-        {viewCast.length > 0 && <CastRow cast={viewCast} speaker={speaker} player={player} stances={stanceMap} pulse={pulse} />}
+        <StageBg bg={bg} phone={phoneNode} />
+        {viewCast.length > 0 && (inTalk ? <RingCast {...castProps} mini={closeup} /> : <CastRow {...castProps} />)}
+        {closeup && speaker && <Closeup id={speaker} mood={curMood} />}
         {tap &&
+          view !== 'shop' &&
           tap.left.map((it, i) => <Hotspot key={it.label} label={it.label} x={it.x} y={it.y} onTap={() => tapItem(i)} />)}
         {persuading && !outcome && (
           <div className="st-round">
@@ -249,12 +334,18 @@ export default function TyphoonPlay({ group, onFinish }: { group: 'student' | 'c
       </div>
 
       <div className="st-ui">
+        {chat?.waiting && (
+          <button type="button" className="panel st-prompt st-chatnext" onClick={advanceChat}>
+            {chat.n < chat.msgs.length ? '點一下，看下一則' : '繼續'}
+            <span className="dialog-caret">▼</span>
+          </button>
+        )}
         {line && <Line key={line.text + (line.who ?? '')} line={line} player={player} onNext={next} />}
 
         {tap && (
           <div className="panel st-prompt">
             {tap.node.prompt}
-            <small>（點場景裡閃爍的東西）</small>
+            <small>{view === 'shop' ? '（點手機畫面上閃爍的按鈕）' : '（點場景裡閃爍的東西）'}</small>
             {tap.left.length < tap.node.items.length && (
               <button type="button" className="btn btn-secondary st-skip" onClick={() => run(queue.current)}>
                 繼續
@@ -286,7 +377,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: 'student' | 'c
               {voterIds
                 .filter((v) => !addressed.includes(v))
                 .map((v) => (
-                  <button key={v} type="button" className="option" onClick={() => { setSpeaker(v); setPhase({ t: 'concern', voter: v }) }}>
+                  <button key={v} type="button" className="option" onClick={() => { setSpeaker(v); setCurMood(CONCERN_MOOD[v]); setPhase({ t: 'concern', voter: v }) }}>
                     <span className="option-id">談</span>
                     <span className="option-text">跟 {PEOPLE[v].name} 談</span>
                   </button>

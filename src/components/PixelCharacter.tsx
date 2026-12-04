@@ -1,4 +1,4 @@
-import type { PixelLook } from '../types'
+import type { Mood, PixelLook } from '../types'
 
 const SKIN = '#F2C79B'
 const HAIR = '#3E2D28'
@@ -8,10 +8,14 @@ interface Props {
   look: PixelLook
   /** 顯示寬度（px），高度依比例 */
   size?: number
+  /** 表情；沒給就是平常的臉 */
+  mood?: Mood
+  /** face：只畫臉部，用在群組訊息的頭像 */
+  crop?: 'face'
 }
 
 /** 16×20 的像素角色。所有角色共用同一個身形，只換顏色與配件，方便日後替換成正式素材。 */
-export default function PixelCharacter({ look, size = 96 }: Props) {
+export default function PixelCharacter({ look, size = 96, mood = 'normal', crop }: Props) {
   const r = (x: number, y: number, w: number, h: number, fill: string, key: string) => (
     <rect key={key} x={x} y={y} width={w} height={h} fill={fill} />
   )
@@ -24,8 +28,22 @@ export default function PixelCharacter({ look, size = 96 }: Props) {
   parts.push(r(4, 1, 8, 3, HAIR, 'hair'))
   parts.push(r(4, 3, 1, 3, HAIR, 'hl'), r(11, 3, 1, 3, HAIR, 'hr'))
   parts.push(r(5, 3, 6, 4, SKIN, 'face'))
-  parts.push(r(6, 4, 1, 1, HAIR, 'e1'), r(9, 4, 1, 1, HAIR, 'e2'))
-  parts.push(r(7, 6, 2, 1, '#D98E7F', 'mouth'))
+  if (mood === 'surprised') {
+    parts.push(r(6, 4, 1, 2, HAIR, 'e1'), r(9, 4, 1, 2, HAIR, 'e2'), r(7, 5, 2, 2, '#8A4B42', 'mouth'))
+  } else {
+    parts.push(r(6, 4, 1, 1, HAIR, 'e1'), r(9, 4, 1, 1, HAIR, 'e2'))
+    if (mood === 'happy') {
+      parts.push(r(5, 5, 1, 1, '#E8A59A', 'ch1'), r(10, 5, 1, 1, '#E8A59A', 'ch2'), r(6, 6, 4, 1, '#D98E7F', 'mouth'))
+    } else if (mood === 'sad') {
+      parts.push(r(7, 3, 1, 1, HAIR, 'b1'), r(8, 3, 1, 1, HAIR, 'b2'), r(6, 5, 1, 1, '#6AA4CC', 'tear'), r(7, 6, 2, 1, '#A86A5E', 'mouth'))
+    } else if (mood === 'worried') {
+      parts.push(r(7, 3, 1, 1, HAIR, 'b1'), r(8, 3, 1, 1, HAIR, 'b2'), r(7, 6, 2, 1, '#A86A5E', 'mouth'))
+    } else if (mood === 'angry') {
+      parts.push(r(6, 3, 2, 1, HAIR, 'b1'), r(8, 3, 2, 1, HAIR, 'b2'), r(7, 6, 2, 1, '#C96B5E', 'mouth'))
+    } else {
+      parts.push(r(7, 6, 2, 1, '#D98E7F', 'mouth'))
+    }
+  }
 
   // 帽子
   if (look.hat === 'straw') {
@@ -55,8 +73,8 @@ export default function PixelCharacter({ look, size = 96 }: Props) {
   return (
     <svg
       width={size}
-      height={(size * 20) / 16}
-      viewBox="0 0 16 20"
+      height={crop === 'face' ? (size * 8) / 10 : (size * 20) / 16}
+      viewBox={crop === 'face' ? '3 0 10 8' : '0 0 16 20'}
       shapeRendering="crispEdges"
       role="img"
       aria-hidden="true"

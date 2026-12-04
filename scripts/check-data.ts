@@ -81,6 +81,8 @@ const walk = (nodes: Node[], f: (n: Node) => void) =>
 const checkWho = (nodes: Node[], tag: string) =>
   walk(nodes, (n) => {
     if (n.k === 'say' && n.who && !PEOPLE[n.who]) fail(`${tag}：找不到說話的人 ${n.who}`)
+    if (n.k === 'chat') n.msgs.forEach((m) => !PEOPLE[m.who] && fail(`${tag}：群組裡找不到 ${m.who}`))
+    if (n.k === 'chat' && n.msgs.length === 0) fail(`${tag}：群組訊息是空的`)
     if (n.k === 'bg') (n.cast ?? []).forEach((c) => !PEOPLE[c] && fail(`${tag}：找不到場上的人 ${c}`))
   })
 checkWho(TRUNK, '共用開場')
