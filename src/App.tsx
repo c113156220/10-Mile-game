@@ -18,13 +18,14 @@ import { addExp } from './life/exp'
 import LifePick from './life/LifePick'
 import LifeReport from './life/LifeReport'
 import VoteGame from './life/VoteGame'
+import StoryMenu from './typhoon/StoryMenu'
 import TyphoonDraw from './typhoon/TyphoonDraw'
 import TyphoonPlay from './typhoon/TyphoonPlay'
 import TyphoonReport from './typhoon/TyphoonReport'
 import type { GroupId, TyphoonResult } from './typhoon/types'
 import type { EventKind, LifeResult } from './life/types'
 
-type Screen = 'start' | 'draw' | 'pick' | 'story' | 'event' | 'round' | 'report' | 'life-pick' | 'life-play' | 'life-report' | 'ty-draw' | 'ty-play' | 'ty-report'
+type Screen = 'start' | 'draw' | 'pick' | 'story' | 'event' | 'round' | 'report' | 'life-pick' | 'life-play' | 'life-report' | 'ty-menu' | 'ty-draw' | 'ty-play' | 'ty-report'
 
 /**
  * 期末版：抽一個角色 → 選一個故事 → 共同事件 × 四輪決策 → 影響報告（簡報第 8～10、18、20 頁）。
@@ -90,7 +91,8 @@ export default function App() {
 
   return (
     <main className="app">
-      {screen === 'start' && <StartScreen onStart={() => setScreen('ty-draw')} />}
+      {screen === 'start' && <StartScreen onStart={() => setScreen('ty-menu')} />}
+      {screen === 'ty-menu' && <StoryMenu onPlay={() => setScreen('ty-draw')} onBack={() => setScreen('start')} />}
       {screen === 'ty-draw' && (
         <TyphoonDraw
           onStart={(g) => {
@@ -98,7 +100,7 @@ export default function App() {
             setTyRun((n) => n + 1)
             setScreen('ty-play')
           }}
-          onBack={() => setScreen('start')}
+          onBack={() => setScreen('ty-menu')}
         />
       )}
       {screen === 'ty-play' && (

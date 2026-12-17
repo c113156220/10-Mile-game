@@ -6,12 +6,12 @@ export default function StartScreen({ onStart, onLife, onClassic }: { onStart: (
   const farmer = roles[0]
   return (
     <div className="screen center">
-      <p className="eyebrow">十里方圓合作社｜行銷概念</p>
-      <h1 className="title">十里人生</h1>
+      <p className="eyebrow">合作社社區互動小遊戲</p>
+      <h1 className="title">合作社的一天</h1>
       <Scene tall>
         <PixelCharacter look={farmer.look} size={96} />
       </Scene>
-      <p className="lead">颱風過後，合作社裡每個人都有自己的難處，也有自己的說法。</p>
+      <p className="lead">換個身分，聽聽每個人的難處。</p>
       <button type="button" className="btn btn-primary" onClick={onStart}>
         開始遊戲
       </button>
