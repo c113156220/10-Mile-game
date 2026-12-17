@@ -39,10 +39,10 @@ export const GROUPS: Group[] = [
   { id: 'cafe', name: '店家', relation: '社區裡的咖啡館，合作夥伴', vote: false, person: 'cafe', playable: true },
 ]
 
-/** 名字加角色，例如「小雯・社員」 */
+/** 名字加角色，例如「小雯（社員）」 */
 export const labelOf = (id: string) => {
   const p = PEOPLE[id]
-  return p ? (p.tag ? `${p.name}・${p.tag}` : p.name) : id
+  return p ? (p.tag ? `${p.name}（${p.tag}）` : p.name) : id
 }
 
 export const groupOf = (id: string) => GROUPS.find((g) => g.id === id)!

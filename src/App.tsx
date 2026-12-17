@@ -90,7 +90,7 @@ export default function App() {
 
   return (
     <main className="app">
-      {screen === 'start' && <StartScreen onStart={() => setScreen('ty-draw')} onLife={() => setScreen('life-pick')} onClassic={() => setScreen('draw')} />}
+      {screen === 'start' && <StartScreen onStart={() => setScreen('ty-draw')} />}
       {screen === 'ty-draw' && (
         <TyphoonDraw
           onStart={(g) => {
