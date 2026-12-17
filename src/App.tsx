@@ -21,7 +21,7 @@ import VoteGame from './life/VoteGame'
 import TyphoonDraw from './typhoon/TyphoonDraw'
 import TyphoonPlay from './typhoon/TyphoonPlay'
 import TyphoonReport from './typhoon/TyphoonReport'
-import type { TyphoonResult } from './typhoon/types'
+import type { GroupId, TyphoonResult } from './typhoon/types'
 import type { EventKind, LifeResult } from './life/types'
 
 type Screen = 'start' | 'draw' | 'pick' | 'story' | 'event' | 'round' | 'report' | 'life-pick' | 'life-play' | 'life-report' | 'ty-draw' | 'ty-play' | 'ty-report'
@@ -48,7 +48,7 @@ export default function App() {
   const [lifeRun, setLifeRun] = useState(0)
   const [lifeResult, setLifeResult] = useState<LifeResult | null>(null)
   const [expTotal, setExpTotal] = useState(0)
-  const [tyGroup, setTyGroup] = useState<'student' | 'cafe'>('student')
+  const [tyGroup, setTyGroup] = useState<GroupId>('student')
   const [tyRun, setTyRun] = useState(0)
   const [tyResult, setTyResult] = useState<TyphoonResult | null>(null)
   const [progress, setProgress] = useState<Saved>({ roles: [], outcomes: [], stories: [] })

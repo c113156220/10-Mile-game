@@ -1,21 +1,25 @@
 import type { MState } from '../data/shared'
 import { roles } from '../data/roles'
 import type { Mood } from '../types'
-import type { Group, Node, Person, ProtagonistStory } from './types'
+import type { ChatMsg, Group, GroupId, Node, OutcomeDef, Person, ProtagonistStory, Sdg, VoterConfig } from './types'
 
 const m = (balance: number, community: number, efficiency: number): MState => ({ balance, community, efficiency })
 const look = (id: string) => roles.find((r) => r.id === id)!.look
 
-/** 出場的人。小農、經營者不取名；店名是占位，使用前請確認有無重名。 */
+/**
+ * 出場的人。小農、經營者不取名；其他人用名字。店名是占位，使用前請確認有無重名。
+ * 全部為虛構人物，不對應任何真實的人或事件。
+ */
 export const PEOPLE: Record<string, Person> = {
   farmer: { id: 'farmer', name: '小農', group: 'farmer', look: look('farmer') },
   manager: { id: 'manager', name: '經營者', group: 'manager', look: look('manager') },
+  xiaokai: { id: 'xiaokai', tag: '幹部', name: '小凱', group: 'manager', look: { shirt: '#5B7083', pants: '#3E2D28' } },
   xiaowen: { id: 'xiaowen', tag: '社員', name: '小雯', group: 'member', look: { shirt: '#A8B99A', pants: '#426B53', accessory: 'bag' } },
   abin: { id: 'abin', tag: '社員', name: '阿彬', group: 'member', look: { hat: 'cap', shirt: '#6A93B3', pants: '#3E2D28' } },
   laolin: { id: 'laolin', tag: '社員', name: '老林', group: 'member', look: { shirt: '#80634C', pants: '#3E2D28', accessory: 'tie' } },
   xiaoyu: { id: 'xiaoyu', tag: '大學生', name: '小宇', group: 'student', look: look('student') },
-  cafe: { id: 'cafe', tag: '漂書站主人', name: '拾光咖啡館', group: 'cafe', look: { shirt: '#8B5E3C', pants: '#3E2D28', accessory: 'basket' } },
-  akai: { id: 'akai', tag: '上班族', name: '阿凱', group: 'worker', look: look('worker') },
+  cafe: { id: 'cafe', tag: '店家', name: '拾光咖啡館', group: 'cafe', look: { shirt: '#8B5E3C', pants: '#3E2D28', accessory: 'basket' } },
+  xiaoxiang: { id: 'xiaoxiang', tag: '上班族', name: '小祥', group: 'worker', look: look('worker') },
   amy: { id: 'amy', tag: '上班族', name: 'Amy', group: 'worker', look: { shirt: '#C9A0B4', pants: '#3E2D28', accessory: 'phone' } },
   mama: { id: 'mama', tag: '家長', name: '林媽媽', group: 'parent', look: look('parent') },
   ade: { id: 'ade', tag: '家長', name: '阿德', group: 'parent', look: { shirt: '#4F7A8A', pants: '#3E2D28', accessory: 'backpack' } },
@@ -23,16 +27,16 @@ export const PEOPLE: Record<string, Person> = {
   wang: { id: 'wang', tag: '退休居民', name: '王阿姨', group: 'retiree', look: { shirt: '#B98BA0', pants: '#3E2D28', accessory: 'bag' } },
 }
 
-/** 8 個群體。第一階段只有大學生與漂書站主人有完整故事。 */
+/** 8 個群體，全部有完整故事。 */
 export const GROUPS: Group[] = [
-  { id: 'farmer', name: '小農', relation: '供應者', vote: false, person: 'farmer', playable: false },
-  { id: 'manager', name: '合作社經營者', relation: '經理、理監事', vote: true, person: 'manager', playable: false },
-  { id: 'member', name: '合作社社員', relation: '已入社的一般社員', vote: true, person: 'xiaowen', playable: false },
-  { id: 'student', name: '大學生', relation: '清大學生，尚未入社', vote: false, person: 'xiaoyu', playable: true },
-  { id: 'worker', name: '上班族', relation: '竹科或校內上班', vote: false, person: 'akai', playable: false },
-  { id: 'parent', name: '家長', relation: '有孩子的家庭', vote: false, person: 'mama', playable: false },
-  { id: 'retiree', name: '退休居民', relation: '住在附近的長者', vote: false, person: 'zhoubo', playable: false },
-  { id: 'cafe', name: '漂書站主人', relation: '店家，合作夥伴', vote: false, person: 'cafe', playable: true },
+  { id: 'farmer', name: '小農', relation: '種米的人，合作社的供應者', vote: false, person: 'farmer', playable: true },
+  { id: 'manager', name: '經營者', relation: '經理與幹部，要顧出貨與預算', vote: true, person: 'manager', playable: true },
+  { id: 'member', name: '合作社社員', relation: '已入社的一般社員', vote: true, person: 'xiaowen', playable: true },
+  { id: 'student', name: '大學生', relation: '還不是社員，想幫忙', vote: false, person: 'xiaoyu', playable: true },
+  { id: 'worker', name: '上班族', relation: '在附近的公司上班', vote: false, person: 'xiaoxiang', playable: true },
+  { id: 'parent', name: '家長', relation: '有孩子的家庭', vote: false, person: 'mama', playable: true },
+  { id: 'retiree', name: '退休居民', relation: '住在附近的長者', vote: false, person: 'zhoubo', playable: true },
+  { id: 'cafe', name: '店家', relation: '社區裡的咖啡館，合作夥伴', vote: false, person: 'cafe', playable: true },
 ]
 
 /** 名字加角色，例如「小雯・社員」 */
@@ -43,24 +47,53 @@ export const labelOf = (id: string) => {
 
 export const groupOf = (id: string) => GROUPS.find((g) => g.id === id)!
 
-/** 聊聊現場多出來的一位：開場補一句話。 */
-export const BYSTANDERS: { id: string; line: string }[] = [
-  { id: 'akai', line: '我們公司有福委會快閃市集，也許能把這批米帶進去。' },
-  { id: 'amy', line: '福委會那邊我可以幫忙問問看。' },
-  { id: 'mama', line: '我家孩子也想來看稻田，不知道有沒有機會。' },
-  { id: 'ade', line: '週末要是有活動，我可以幫忙顧小孩。' },
-  { id: 'wang', line: '我買菜都是現金，這次是請鄰居幫我訂的。' },
-  { id: 'zhoubo', line: '我老了，但搬箱子還行。' },
-]
+const SDG_NAMES: Record<number, string> = {
+  2: '終結飢餓',
+  4: '優質教育',
+  8: '合適的工作及經濟成長',
+  10: '減少不平等',
+  11: '永續城市與社區',
+  12: '責任消費及生產',
+  13: '氣候行動',
+  17: '夥伴關係',
+}
+const SDG = (...ns: number[]): Sdg[] => ns.map((n) => ({ n, name: SDG_NAMES[n] }))
 
 const S = (text: string): Node => ({ k: 'say', text })
 const W = (who: string, text: string, mood?: Mood): Node => ({ k: 'say', who, text, mood })
 
-/** 兩條故事共用的開場：字卡、颱風夜、田邊、群組公告。 */
+const GROUP_CHAT = '社區合作社・大家的群組'
+
+/** 社區聊聊的報名公告（手機上的卡片） */
+const TALK_POST: ChatMsg = {
+  who: 'xiaowen',
+  post: { title: '社區聊聊・報名中', lines: ['週四晚上・社區活動中心', '主題：颱風之後，我們能做什麼？'], badge: '歡迎所有人來' },
+}
+
+/** 說服對象：a = 最有效（+2）、b = 普通（+1）、c = 不對（−1），各是 [我說的話, 對方的回應]。 */
+const V = (id: string, start: number, concern: string, a: [string, string], b: [string, string], c: [string, string]): VoterConfig => ({
+  id,
+  start,
+  concern,
+  options: [
+    { text: a[0], delta: 2, reply: a[1] },
+    { text: b[0], delta: 1, reply: b[1] },
+    { text: c[0], delta: -1, reply: c[1] },
+  ],
+})
+
+/** 三種結局的數值先照同一組三級。 */
+const outcomes = (c: [string, string], s: [string, string], a: [string, string]): ProtagonistStory['outcomes'] => ({
+  carry: { id: 'carry', title: c[0], story: c[1], state: m(6, 8, 6) } as OutcomeDef,
+  study: { id: 'study', title: s[0], story: s[1], state: m(5, 7, 5) } as OutcomeDef,
+  alone: { id: 'alone', title: a[0], story: a[1], state: m(4, 4, 5) } as OutcomeDef,
+})
+
+/** 所有故事共用的開場：字卡、颱風夜、田邊、群組預購公告。 */
 export const TRUNK: Node[] = [
-  { k: 'title', lines: ['某年九月', '一個颱風過境新竹的週末', '這是十里方圓合作社的一段日子'] },
+  { k: 'title', lines: ['某年九月', '一個颱風過境的週末', '這是一個小城、一間合作社，和幾位鄰居的故事'] },
   { k: 'bg', bg: 'night', cast: [] },
-  S('颱風在深夜登陸新竹。風從窗縫鑽進來，像哨子一樣，雨打在鐵皮屋頂上，一陣緊過一陣。'),
+  S('颱風在深夜登陸。風從窗縫鑽進來，像哨子一樣，雨打在鐵皮屋頂上，一陣緊過一陣。'),
   S('遠處的路燈閃了兩下，熄了。'),
   { k: 'bg', bg: 'field', cast: ['farmer'] },
   S('天亮了，雲散得很快，天空藍得有些刺眼。'),
@@ -77,42 +110,428 @@ export const TRUNK: Node[] = [
   W('farmer', '這批……只剩一半了。', 'sad'),
   {
     k: 'chat',
-    title: '十里方圓・大家的群組',
+    title: GROUP_CHAT,
     msgs: [
       { who: 'farmer', text: '這批稻子倒了一半，原本答應的量，可能湊不齊。', mood: 'sad' },
       { who: 'manager', text: '收到，你先顧自己，我們來想辦法。' },
-      { who: 'xiaowen', text: '要不要發共購？像之前那樣。' },
+      { who: 'xiaowen', text: '要不要開新米預購？大家一起買一些，幫幫他。' },
       { who: 'manager', text: '好，今天就發。', mood: 'happy' },
       {
         who: 'manager',
         post: {
-          title: '《風雨過後，更需要彼此》',
-          lines: ['本月每月共同購買・新竹米', '社員價，附免稅發票', '不設成團門檻'],
-          badge: '社員專屬共購',
+          title: '《風雨過後・新米預購》',
+          lines: ['受災後的第一批新米', '不設成團門檻', '產量有限，賣完為止'],
+          badge: '預購開跑',
         },
       },
     ],
   },
 ]
 
-export const talkOpening = (bystander: (typeof BYSTANDERS)[number]): Node[] => [
-  S('週四晚上，水木書苑的咖啡廳亮著燈。椅子圍成一圈，桌上放著熱茶，窗外的風又起來了，但沒有雨。'),
-  W('xiaowen', '謝謝大家來。這次共購很多人下單，我想聊聊：下次風來的時候，我們能不能做得更好？', 'happy'),
-  W('farmer', '我很感謝大家。可是我在想，是不是永遠只有同一批人在幫忙？', 'sad'),
-  W(bystander.id, bystander.line),
-  W('manager', '說到這個……這次訂單一進來，我們一下子忙不過來，人力真的吃緊。', 'worried'),
-]
+/** 聊聊現場的開場：旁白與主持的一句話，之後換主角自己開口。 */
+export const talkOpening = (story: ProtagonistStory): Node[] => {
+  const host = groupOf(story.group).person === 'xiaowen' ? 'manager' : 'xiaowen'
+  return [
+    S('週四晚上，社區活動中心亮著燈。椅子圍成一圈，桌上放著熱茶，窗外的風又起來了，但沒有雨。'),
+    W(host, '謝謝大家來。風雨過了，我想聊聊：下次風來的時候，我們能不能做得更好？', 'happy'),
+  ]
+}
 
+export const STORIES: Record<GroupId, ProtagonistStory> = {
+  // ===== 小農 =====
+  farmer: {
+    group: 'farmer',
+    title: '我不想再一個人扛',
+    tagline: '田受災了，這次想請大家一起。',
+    sdg: SDG(2, 13),
+    table: ['farmer', 'manager', 'abin', 'laolin', 'xiaowen', 'xiaoyu', 'cafe', 'zhoubo'],
+    nodes: [
+      { k: 'bg', bg: 'field', cast: ['farmer'] },
+      S('中午，田裡的水退了一些。小農把還站得住的稻子一束一束綁起來，手掌磨出了泡。'),
+      {
+        k: 'tap',
+        prompt: '點點看田裡的東西',
+        items: [
+          { label: '稻束', x: 28, y: 74, then: [S('能收的只剩不到一半。')] },
+          {
+            label: '手機',
+            x: 72,
+            y: 58,
+            then: [S('預購訂單一直跳，一夜之間多了八十幾張。'), W('farmer', '訂單這麼多……可是我一個人，收不完。', 'worried')],
+          },
+        ],
+      },
+      S('他想起上一輩，颱風過後都是一個人蹲在田裡。他不想再這樣，可是開口求人，比彎腰割稻還難。'),
+      {
+        k: 'pick',
+        prompt: '要怎麼開口？',
+        opts: [
+          {
+            text: '在群組裡說清楚缺什麼。',
+            then: [
+              {
+                k: 'chat',
+                title: GROUP_CHAT,
+                msgs: [
+                  { who: 'farmer', text: '這個週末要把剩下的稻子收完，人手不夠，想請大家幫忙。', mood: 'worried' },
+                  { who: 'xiaowen', text: '我來問問大家有沒有空。', mood: 'happy' },
+                ],
+              },
+            ],
+            stance: { xiaowen: 1 },
+          },
+          {
+            text: '先打給經營者。',
+            then: [S('電話響了三聲，經營者接起來：「你先說，缺什麼？」')],
+            stance: { manager: 1 },
+          },
+          {
+            text: '再撐一下，自己先割。',
+            then: [S('他一直割到傍晚，腰直不起來。')],
+          },
+        ],
+      },
+      { k: 'bg', bg: 'field', cast: ['farmer'] },
+      S('到了週四。'),
+    ],
+    speak: [
+      S('小農坐在圈裡，手放在膝上，掌心的水泡還沒好。'),
+      {
+        k: 'pick',
+        prompt: '要怎麼開口？',
+        opts: [
+          {
+            text: '說實話，直接說缺人手。',
+            then: [W('farmer', '稻子倒了一半，剩下的得這個週末收完，不然會爛在田裡。我一個人來不及，我需要人手。', 'worried')],
+            stance: { xiaowen: 1 },
+          },
+          {
+            text: '先謝謝大家，再說請求。',
+            then: [W('farmer', '這次預購謝謝大家。有件事想請你們幫忙：這批米我想收得完。', 'normal')],
+            stance: { manager: 1 },
+          },
+        ],
+      },
+      W('farmer', '我想提議：下次風來之前，我們先把搶收和預訂的分工排好，不要每次都我一個人扛。', 'normal'),
+      S('圈裡安靜了一下，有人點頭，有人低頭滑手機。'),
+    ],
+    voters: [
+      V(
+        'manager',
+        -1,
+        '搶收要倉庫、出貨、冷藏都要人，人力吃緊。我怕這次答應了，下次更多。',
+        ['搶收只排這個週末，先列出要幾個人、做哪幾件事，看哪些能接。', '只排這個週末，又列得清楚，這我可以接。'],
+        ['先排一個週末，不夠再說。', '一個週末的話，我先看看能排出幾個人。'],
+        ['你們本來就該多請幾個人吧。', '（他苦笑）要是請得起，我早就請了。'],
+      ),
+      V(
+        'abin',
+        -1,
+        '這次大家幫，下次呢？會不會每次颱風都變成大家的責任？',
+        ['排成輪班表，這次誰、下次誰，不是同一批人。', '輪流的話，我就沒那麼擔心了。'],
+        ['這次先幫，之後再談怎麼分擔。', '先幫這一次可以，後面要記得談。'],
+        ['田都倒了你還想那麼多。', '（他皺眉）我只是怕有人一直在撐。'],
+      ),
+      V(
+        'laolin',
+        0,
+        '誰出面聯絡、誰負責安全，程序要有人負責。',
+        ['我來當聯絡窗口，請你幫我看安全和保險要先注意什麼。', '好，你聯絡、我看安全，分工清楚就行。'],
+        ['我先寫一份簡單的搶收分工給你過目。', '分工拿來，我先看看。'],
+        ['先去割再說，來不及了。', '安全沒顧好，出事誰負責？'],
+      ),
+      V(
+        'xiaowen',
+        0,
+        '我想幫你，可是我要找人，你能說具體要幾個人、哪幾天、做什麼嗎？',
+        ['我整理一張表：週六日各要幾人，做割稻還是搬運。', '有這張表，我就能去找人了。'],
+        ['大概十個人、兩天，先抓個大概。', '大概的數字也好，我先去問問。'],
+        ['你看著找就好。', '我手上什麼都沒有，要怎麼找？'],
+      ),
+    ],
+    ally: {
+      id: 'zhoubo',
+      label: '請周伯幫腔',
+      line: '我年輕時也種過田，颱風後的稻子要趁乾搶收，我可以教大家怎麼割、怎麼晾，不會割壞。',
+    },
+    outcomes: outcomes(
+      ['有人接手', '週六清晨，田邊站了二十幾個人。周伯教新手怎麼握鐮刀，小宇和咖啡館的客人抱著稻束，小雯拿著表格一一點名。太陽升起時，小農站在田埂上，第一次覺得這片田不是他一個人的。'],
+      ['再研議', '經營者說：「搶收的人手，我們先排排看，晚點回你。」稻子還在田裡，但第一次有人把他的事寫進行事曆。'],
+      ['沒人接，但有人陪', '這次沒有人排得出時間。傍晚，周伯扛著鐮刀出現在田埂：「我來割一畦，你別逞強。」兩個人慢慢割到天黑。'],
+    ),
+    reactions: {
+      manager: ['搶收的班表我來排。', '人手我還在想，不過我會記得你今天說的。'],
+      abin: ['輪班的話我可以加入。', '我再想想，希望不是每次都同一批人。'],
+      laolin: ['你負責聯絡，我就幫你看安全。', '聯絡跟安全沒講清楚前，我沒辦法答應。'],
+      xiaowen: ['我來統計人數。', '我想幫你，可是還缺具體數字。'],
+    },
+  },
 
-export const STORIES: Record<'student' | 'cafe', ProtagonistStory> = {
+  // ===== 經營者 =====
+  manager: {
+    group: 'manager',
+    title: '兩雙手的人',
+    tagline: '大家都來了，我卻快接不住。',
+    sdg: SDG(8, 12),
+    table: ['manager', 'xiaowen', 'abin', 'laolin', 'xiaokai', 'farmer', 'xiaoyu', 'cafe'],
+    nodes: [
+      { k: 'bg', bg: 'room', cast: ['manager'] },
+      S('辦公室裡，訂單提示音停不下來。他想起那晚在群組裡打了「好，今天就發」，沒想到會是這個數字。'),
+      {
+        k: 'tap',
+        prompt: '點點看辦公室裡的東西',
+        items: [
+          { label: '螢幕', x: 28, y: 56, then: [S('預購單一夜多了三倍，連備註欄都擠滿了。')] },
+          { label: '冷藏櫃', x: 72, y: 56, then: [S('冷藏櫃的位子，已經滿了一半。')] },
+        ],
+      },
+      W('manager', '歡迎大家，可是我只有兩雙手。', 'worried'),
+      {
+        k: 'pick',
+        prompt: '先處理什麼？',
+        opts: [
+          {
+            text: '先把訂單出貨。',
+            then: [S('他把訂單一張張印出來，先排好出貨順序。')],
+            stance: { abin: 1 },
+          },
+          {
+            text: '先回小農的電話。',
+            then: [S('電話響了兩聲，小農的聲音很啞：「我這邊也快撐不住了。」他聽完，才回頭看那一疊訂單。')],
+            stance: { xiaowen: 1 },
+          },
+          {
+            text: '先喘口氣。',
+            then: [S('他喝了一口冷掉的茶，閉眼三十秒，睜開眼，訂單還是三倍。')],
+          },
+        ],
+      },
+      S('到了週四。'),
+    ],
+    speak: [
+      S('經營者坐在圈裡，手邊還放著沒看完的出貨單。'),
+      {
+        k: 'pick',
+        prompt: '要怎麼開口？',
+        opts: [
+          {
+            text: '說實話，直接說撐不住。',
+            then: [W('manager', '這次預購很熱，訂單一進來，我們兩個人真的撐不住。', 'worried')],
+            stance: { xiaowen: 1 },
+          },
+          {
+            text: '先謝謝大家，再請大家幫忙想辦法。',
+            then: [W('manager', '謝謝大家支持，也想請你們幫我想一個辦法。', 'normal')],
+            stance: { abin: 1 },
+          },
+        ],
+      },
+      W('manager', '我想提議：出貨高峰那幾天，成立志工支援小組，包裝、搬運、出貨一起來。', 'normal'),
+      S('圈裡安靜了一下，有人點頭，有人皺眉。'),
+    ],
+    voters: [
+      V(
+        'xiaowen',
+        0,
+        '我願意排志工，可是第一次來的人要有人帶，不然去了也不知道做什麼。',
+        ['我把出貨流程寫成一頁，每班搭一位熟手。', '有一頁流程、又有熟手帶，我就敢找人了。'],
+        ['我先帶第一班，之後再找熟手。', '你先帶第一班，那我可以先排人。'],
+        ['做幾次就會了吧。', '（她皺眉）第一次來的人，不會知道要做什麼。'],
+      ),
+      V(
+        'abin',
+        -1,
+        '志工來一兩次就沒了，最後還是你們自己扛。',
+        ['先排每月固定一天，名額小、時間固定，人才留得住。', '固定一天、名額小，這樣比較留得住人。'],
+        ['先試一個月，看多少人留下來。', '試一個月的話，我願意看看。'],
+        ['你們社員不是都有空嗎。', '（他放下茶杯）誰有空，是各人自己的事。'],
+      ),
+      V(
+        'laolin',
+        0,
+        '志工會碰到訂單和客人的資料，規定要先講好，誰簽名負責。',
+        ['志工只做包裝和搬運，看不到客人個資，每班由一位幹部簽名。', '只碰包裝搬運、有人簽名，這樣我沒意見。'],
+        ['我先寫一份簡單的志工須知。', '須知拿來，我先看看。'],
+        ['個資沒那麼嚴重吧。', '（他搖頭）個資不是小事。'],
+      ),
+      V(
+        'xiaokai',
+        -1,
+        '志工要有保險、飲水、場地，這些成本誰出？幹部會的預算很緊。',
+        ['先用現有的包裝區，不租新場地，只買一次保險和飲水，一個月小額。', '小額、不租場地，這個我可以帶去幹部會。'],
+        ['先試辦一個月，再回報花了多少。', '試辦一個月可以，記得回報花了多少。'],
+        ['預算不是你們幹部的事嗎。', '（他嘆氣）預算不是憑空變出來的。'],
+      ),
+    ],
+    ally: {
+      id: 'farmer',
+      label: '請小農幫腔',
+      line: '我沒有票，可是出貨日我也在。志工來了，我可以教怎麼把米包得不壓壞。',
+    },
+    outcomes: outcomes(
+      ['有人接手', '下一次出貨日，倉庫裡多了六七張陌生的臉。小雯貼了流程單，小農示範怎麼包米，小凱拿著點心站在門口。經營者第一次在出貨日吃完午飯。'],
+      ['先試辦', '小凱說：「先試一個月，帳我來記。」經營者在白板上寫下第一個出貨日，旁邊畫了一個圈。'],
+      ['沒談成', '沒有人點頭。經營者回辦公室，把每張訂單慢慢包好，心想：下次先把流程寫清楚再開口。'],
+    ),
+    reactions: {
+      xiaowen: ['我來排第一班，帶新手。', '我想幫你，可是第一次來的人誰帶，還沒想清楚。'],
+      abin: ['固定一天的話，我可以加入。', '我再想想，希望不是做兩次就沒人了。'],
+      laolin: ['不碰個資、有人簽名，我沒意見。', '規定沒寫清楚之前，我沒辦法答應。'],
+      xiaokai: ['試辦的帳我來記，我帶去幹部會。', '預算還要再看，不過我記得你今天說的。'],
+    },
+  },
+
+  // ===== 社員 =====
+  member: {
+    group: 'member',
+    title: '那則留言',
+    tagline: '我知道第一次有多陌生。',
+    sdg: SDG(11, 17),
+    table: ['xiaowen', 'manager', 'abin', 'laolin', 'xiaokai', 'xiaoyu', 'farmer', 'cafe'],
+    nodes: [
+      { k: 'bg', bg: 'room', cast: ['xiaowen'] },
+      S('預購發出去的那晚，小雯盯著群組，有一則陌生人的留言。'),
+      {
+        k: 'tap',
+        prompt: '點點看桌上的東西',
+        items: [
+          {
+            label: '手機',
+            x: 28,
+            y: 56,
+            then: [
+              { k: 'chat', title: GROUP_CHAT, msgs: [{ who: 'amy', text: '請問……還不是社員的話，可以怎麼幫忙嗎？' }] },
+              { k: 'bg', bg: 'room', cast: ['xiaowen'] },
+            ],
+          },
+          { label: '筆記本', x: 72, y: 56, then: [S('她去年入社時寫的筆記，第一頁寫著：「從哪裡開始？」')] },
+        ],
+      },
+      W('xiaowen', '原來有人跟我當時一樣。', 'worried'),
+      {
+        k: 'pick',
+        prompt: '怎麼回？',
+        opts: [
+          {
+            text: '回：歡迎週四來聊聊。',
+            then: [
+              {
+                k: 'chat',
+                title: GROUP_CHAT,
+                msgs: [
+                  { who: 'amy', text: '請問……還不是社員的話，可以怎麼幫忙嗎？' },
+                  { who: 'xiaowen', text: '歡迎！週四有社區聊聊，你可以來跟大家說說看。', mood: 'happy' },
+                ],
+              },
+            ],
+            stance: { abin: 1 },
+          },
+          {
+            text: '先問經營者，能不能多做點什麼。',
+            then: [
+              {
+                k: 'chat',
+                title: '經營者',
+                msgs: [
+                  { who: 'xiaowen', text: '有人問非社員可以怎麼幫忙，我們能不能多做點什麼？' },
+                  { who: 'manager', text: '我想想……你週四來聊聊，大家一起想。', mood: 'worried' },
+                ],
+              },
+            ],
+            stance: { manager: 1 },
+          },
+          {
+            text: '晚點再回。',
+            then: [S('她把手機放下，翻了好幾次身。')],
+          },
+        ],
+      },
+      { k: 'bg', bg: 'room', cast: ['xiaowen'] },
+      S('到了週四。'),
+    ],
+    speak: [
+      S('小雯坐在圈裡，把筆記本放在膝上。'),
+      {
+        k: 'pick',
+        prompt: '要怎麼開口？',
+        opts: [
+          {
+            text: '說自己的經驗。',
+            then: [W('xiaowen', '我去年入社，第一次也不知道從哪裡開始。', 'normal')],
+            stance: { abin: 1 },
+          },
+          {
+            text: '說那則留言。',
+            then: [W('xiaowen', '這週有人在群組問：還不是社員，可以怎麼幫忙？我覺得我們可以做得更好。', 'worried')],
+            stance: { manager: 1 },
+          },
+        ],
+      },
+      W('xiaowen', '我想提議「一帶一」：每位社員每個月帶一位朋友，陪他走完第一次。', 'normal'),
+      S('圈裡安靜了一下，有人點頭，有人低頭想。'),
+    ],
+    voters: [
+      V(
+        'manager',
+        -1,
+        '多帶人來，問題和訂單都變多，我們人力吃緊。',
+        ['一帶一每月只限一位，社員自己當窗口，不用你們回答新朋友的問題。', '社員自己當窗口的話，我可以支持。'],
+        ['先試一個月。', '試一個月可以，我看看會多出多少事。'],
+        ['多一個人而已，有那麼難嗎。', '（他嘆氣）你沒顧過出貨日，才這麼說。'],
+      ),
+      V(
+        'abin',
+        0,
+        '帶來的人會不會只來一次就消失？',
+        ['我陪他走完第一輪：下單、取貨、來一次聊聊。', '陪走完第一輪才算帶人，這樣我認同。'],
+        ['先從身邊熟的人開始。', '從熟的人開始也行，希望他們之後常來。'],
+        ['來不來是他們的事吧。', '（他皺眉）那就只是拉人頭而已。'],
+      ),
+      V(
+        'laolin',
+        0,
+        '這算不算新規定？社員制度不能隨便加。',
+        ['不是新規定，只是社員邀朋友，我寫成一頁說明給幹部會備查。', '備查就好，不改章程，沒問題。'],
+        ['先寫成社員之間的約定。', '約定可以，先寫下來我看看。'],
+        ['章程本來就太舊了。', '章程不是你說改就改。'],
+      ),
+      V(
+        'xiaokai',
+        -1,
+        '社員多了管理跟不上，帶人的紀錄放哪、誰統計？',
+        ['我做一張登記表，每月給幹部會看一次。', '有登記表、每月回報，我可以支持。'],
+        ['先在我這邊記，月底給你看。', '月底看一次，這樣先行。'],
+        ['你們幹部會自己想辦法。', '（他搖頭）紀錄不是憑空變出來的。'],
+      ),
+    ],
+    ally: {
+      id: 'xiaoyu',
+      label: '請小宇幫腔',
+      line: '我還沒有票，可是我就是那種第一次來、不知道怎麼開始的人。那時候要是有人陪我走一次，就不會那麼緊張了。',
+    },
+    outcomes: outcomes(
+      ['有人接手', '下次預購日，小雯牽著一位拿著手機的新朋友走進來。小宇認出他，笑了。「第一次都這樣。」她說，把自己去年的筆記本塞給他。'],
+      ['先登記', '小凱說：「先登記，月底回報。」小雯在本子上寫下第一個名字。'],
+      ['沒談成', '沒人接手。小雯把留言截圖存起來，隔天私訊那位陌生人：「週末要不要先來看看？我陪你。」'],
+    ),
+    reactions: {
+      manager: ['社員自己當窗口的話，我可以支持。', '人力我還在想，不過我會記得你說的。'],
+      abin: ['陪走完第一輪才算帶人，這樣我認同。', '我再想想，希望帶來的人真的會常來。'],
+      laolin: ['備查就好，不改章程，沒問題。', '規定沒講清楚前，我沒辦法答應。'],
+      xiaokai: ['有登記表、每月回報，我可以支持。', '紀錄怎麼放，我還要想想。'],
+    },
+  },
+
+  // ===== 大學生 =====
   student: {
     group: 'student',
     title: '第一次，怎麼加入',
     tagline: '想幫忙，卻不知道從哪裡開始。',
-    castExtra: ['cafe'],
+    sdg: SDG(4, 11),
+    table: ['xiaoyu', 'manager', 'abin', 'laolin', 'xiaowen', 'farmer', 'cafe', 'mama'],
     nodes: [
-      { k: 'bg', bg: 'phone', cast: [], phoneTitle: '十里方圓', view: 'shop' },
-      S('小宇用 LINE 登入網站，找到那批新竹米。'),
+      { k: 'bg', bg: 'phone', cast: [], phoneTitle: '社區合作社', view: 'shop' },
+      S('小宇用手機打開預購頁，找到那批新米。'),
       {
         k: 'tap',
         prompt: '點點看手機畫面',
@@ -121,7 +540,7 @@ export const STORIES: Record<'student' | 'cafe', ProtagonistStory> = {
             label: '購買',
             x: 50,
             y: 69,
-            then: [{ k: 'toast', text: '這是社員專屬的共同購買' }, W('xiaoyu', '……咦？原來要先成為社員。', 'surprised')],
+            then: [{ k: 'toast', text: '這次預購由社員先下單' }, W('xiaoyu', '……咦？原來要先成為社員。', 'surprised')],
           },
           {
             label: '入社說明',
@@ -129,7 +548,7 @@ export const STORIES: Record<'student' | 'cafe', ProtagonistStory> = {
             y: 82,
             then: [
               { k: 'toast' },
-              S('入社要先讀「合作社十講」，通過線上小測驗，才會成為社員。小宇看了一會兒，不太確定自己該從哪裡開始。'),
+              S('入社要先參加一場新手說明，再填入社表，就能成為社員。小宇看了一會兒，不太確定自己該從哪裡開始。'),
               W('xiaoyu', '我想幫忙，可是……要怎麼開始？', 'worried'),
             ],
           },
@@ -140,8 +559,8 @@ export const STORIES: Record<'student' | 'cafe', ProtagonistStory> = {
         prompt: '小宇要怎麼辦？',
         opts: [
           {
-            text: '先去讀十講，認識一下合作社。',
-            then: [S('他在手機上點開十講，一題一題讀。原來合作社是這樣一群人一起做事的。')],
+            text: '先看入社說明，認識一下合作社。',
+            then: [S('他點開說明，一頁一頁讀。原來合作社是這樣一群人一起做事的。')],
             stance: { laolin: 1, abin: 1 },
           },
           {
@@ -149,31 +568,22 @@ export const STORIES: Record<'student' | 'cafe', ProtagonistStory> = {
             then: [
               {
                 k: 'chat',
-                title: '十里方圓・大家的群組',
+                title: GROUP_CHAT,
                 msgs: [
-                  { who: 'xiaoyu', text: '請問……非社員可以怎麼幫忙這次的共購嗎？' },
-                  { who: 'xiaowen', text: '歡迎！週四有永續聊聊，你可以來跟大家說說看。', mood: 'happy' },
+                  { who: 'xiaoyu', text: '請問……還不是社員，可以怎麼幫忙這次的預購嗎？' },
+                  { who: 'xiaowen', text: '歡迎！週四有社區聊聊，你可以來跟大家說說看。', mood: 'happy' },
                 ],
               },
             ],
             stance: { xiaowen: 1 },
           },
           {
-            text: '先放棄，改買一般商品。',
-            then: [S('他改買一般商品裡的米，結帳完成。至少，是同一片田種的。')],
+            text: '先放棄，把頁面關掉。',
+            then: [S('他把頁面關掉，心裡有點空。')],
           },
         ],
       },
-      {
-        k: 'chat',
-        title: '十里方圓・大家的群組',
-        msgs: [
-          {
-            who: 'xiaowen',
-            post: { title: '永續聊聊・報名中', lines: ['週四晚上・水木書苑', '主題：颱風之後，我們能做什麼？'], badge: '非社員也可以來' },
-          },
-        ],
-      },
+      { k: 'chat', title: GROUP_CHAT, msgs: [TALK_POST] },
       W('xiaoyu', '……去看看吧。', 'normal'),
     ],
     speak: [
@@ -184,7 +594,7 @@ export const STORIES: Record<'student' | 'cafe', ProtagonistStory> = {
         opts: [
           {
             text: '直接說出自己的處境。',
-            then: [W('xiaoyu', '我看到這次共購很想幫忙，但我不知道非社員能做什麼，也不知道從哪裡開始。我身邊還有幾位同學也是。', 'worried')],
+            then: [W('xiaoyu', '我看到這次預購很想幫忙，但我還不是社員，不知道能做什麼，也不知道從哪裡開始。我身邊還有幾位同學也是。', 'worried')],
             stance: { xiaowen: 1 },
           },
           {
@@ -198,99 +608,78 @@ export const STORIES: Record<'student' | 'cafe', ProtagonistStory> = {
       S('圈裡安靜了一下，有人點頭，有人在想。'),
     ],
     voters: [
-      {
-        id: 'manager',
-        start: -1,
-        concern: '我們很歡迎新朋友。可是辦導覽或擺說明桌，就要有人顧，現在人力很吃緊，我也怕辦了沒人來。',
-        options: [
-          { text: '導覽讓我們學生自己來辦，你們只要提供資料和場地。', delta: 2, reply: '學生自己辦的話，我可以支持，資料我來給。' },
-          { text: '先試辦一次，看看有多少人來。', delta: 1, reply: '試辦一次可以，不過要先約好時間。' },
-          { text: '那就等人力夠了再說。', delta: -1, reply: '（他點點頭，這件事就這樣被放著。）' },
-        ],
-      },
-      {
-        id: 'abin',
-        start: -1,
-        concern: '新朋友來了，會不會只是看看，後面沒有真的參與？',
-        options: [
-          { text: '導覽之後接著讀十講，讓大家先認識合作社，再決定要不要加入。', delta: 2, reply: '先導覽再十講，這樣循序漸進，我比較放心。' },
-          { text: '我會先帶幾位熟的同學來，從身邊的人開始。', delta: 1, reply: '從熟的人開始也行，希望他們之後常來。' },
-          { text: '你憑什麼說學生不會參與？', delta: -1, reply: '（他皺眉）我只是問問，你不用這麼激動。' },
-        ],
-      },
-      {
-        id: 'laolin',
-        start: 0,
-        concern: '辦活動要由社員發起，還要管理員審核，程序要走對。',
-        options: [
-          { text: '我會找社員一起發起，照審核流程送件。', delta: 2, reply: '好，肯照流程來的人，我願意幫忙看企劃。' },
-          { text: '我先寫一份簡單的活動企劃，請你看看。', delta: 1, reply: '企劃拿來，我先看看。' },
-          { text: '程序太慢了，先辦再說。', delta: -1, reply: '活動不是這樣辦的。' },
-        ],
-      },
-      {
-        id: 'xiaowen',
-        start: 0,
-        concern: '我去年剛入社，我懂第一次來的陌生感。可是我要把這件事帶出去，也想知道你願意做什麼。',
-        options: [
-          { text: '你願意當發起人嗎？企劃我來準備，活動當天我也到場幫忙。', delta: 2, reply: '好，我來發起，你來幫忙。' },
-          { text: '那你先幫我跟其他社員聊聊？', delta: 1, reply: '我試試看。' },
-          { text: '沒關係，我自己去提。', delta: -1, reply: '非社員沒辦法發起，要有社員帶才行。' },
-        ],
-      },
+      V(
+        'manager',
+        -1,
+        '我們很歡迎新朋友。可是辦導覽或擺說明桌，就要有人顧，現在人力很吃緊，我也怕辦了沒人來。',
+        ['導覽讓我們學生自己來辦，你們只要提供資料和場地。', '學生自己辦的話，我可以支持，資料我來給。'],
+        ['先試辦一次，看看有多少人來。', '試辦一次可以，不過要先約好時間。'],
+        ['那就等人力夠了再說。', '（他點點頭，這件事就這樣被放著。）'],
+      ),
+      V(
+        'abin',
+        -1,
+        '新朋友來了，會不會只是看看，後面沒有真的參與？',
+        ['導覽之後接著參加入社說明，讓大家先認識合作社，再決定要不要加入。', '先導覽再說明，這樣循序漸進，我比較放心。'],
+        ['我會先帶幾位熟的同學來，從身邊的人開始。', '從熟的人開始也行，希望他們之後常來。'],
+        ['你憑什麼說學生不會參與？', '（他皺眉）我只是問問，你不用這麼激動。'],
+      ),
+      V(
+        'laolin',
+        0,
+        '辦活動要有社員發起，也要先跟大家報備，程序要走對。',
+        ['我會找社員一起發起，照報備流程送件。', '好，肯照流程來的人，我願意幫忙看企劃。'],
+        ['我先寫一份簡單的活動企劃，請你看看。', '企劃拿來，我先看看。'],
+        ['程序太慢了，先辦再說。', '活動不是這樣辦的。'],
+      ),
+      V(
+        'xiaowen',
+        0,
+        '我去年剛入社，我懂第一次來的陌生感。可是我要把這件事帶出去，也想知道你願意做什麼。',
+        ['你願意當發起人嗎？企劃我來準備，活動當天我也到場幫忙。', '好，我來發起，你來幫忙。'],
+        ['那你先幫我跟其他社員聊聊？', '我試試看。'],
+        ['沒關係，我自己去提。', '還不是社員的話，要有社員帶才行。'],
+      ),
     ],
     ally: {
       id: 'farmer',
       label: '請小農幫腔',
       line: '我沒有票，但我很樂意讓新朋友來田裡看看。這批米多一些人認識，我也比較安心。',
     },
-    outcomes: {
-      carry: {
-        id: 'carry',
-        title: '有人接手',
-        story: '小雯追出來：「我來發起，下次聊聊後加一場新手導覽，你來幫忙，好嗎？」兩人站在門口，把手機的備忘錄打開，寫下活動的名字。小農遠遠地看著，笑了一下。',
-        state: m(6, 8, 6),
-      },
-      study: {
-        id: 'study',
-        title: '再研議',
-        story: '經營者說：「新朋友入口的事，我們內部再討論看看。」小宇點頭。事情沒有立刻成真，但已經被大家聽見了。',
-        state: m(5, 7, 5),
-      },
-      alone: {
-        id: 'alone',
-        title: '沒人接，但有人陪',
-        story: '這次沒有人願意發起。小農走過來拍拍他的肩：「週末來田裡看看吧，我帶你認識這批米。」小宇用力點了一下頭。',
-        state: m(5, 6, 5),
-      },
-    },
+    outcomes: outcomes(
+      ['有人接手', '小雯追出來：「我來發起，下次聊聊後加一場新手導覽，你來幫忙，好嗎？」兩人站在門口，把手機的備忘錄打開，寫下活動的名字。小農遠遠地看著，笑了一下。'],
+      ['再研議', '經營者說：「新朋友入口的事，我們內部再討論看看。」小宇點頭。事情沒有立刻成真，但已經被大家聽見了。'],
+      ['沒人接，但有人陪', '這次沒有人願意發起。小農走過來拍拍他的肩：「週末來田裡看看吧，我帶你認識這批米。」小宇用力點了一下頭。'],
+    ),
     reactions: {
       manager: ['學生自己辦的話，我可以支持，資料我來給。', '辦導覽的人力我還在想，不過我會記得你今天說的。'],
-      abin: ['先導覽再十講，我比較放心了。', '我再想想，希望之後看到你常常來。'],
+      abin: ['先導覽再說明，我比較放心了。', '我再想想，希望之後看到你常常來。'],
       laolin: ['流程你願意走，我就幫你看企劃。', '程序沒走對之前，我沒辦法答應。'],
       xiaowen: ['我來發起這場導覽。', '我想幫你，但還需要多一點人支持。'],
     },
   },
 
+  // ===== 店家 =====
   cafe: {
     group: 'cafe',
     title: '店裡的入口',
     tagline: '客人想幫忙，卻沒有入口。',
-    castExtra: ['xiaoyu'],
+    sdg: SDG(12, 17),
+    table: ['cafe', 'manager', 'abin', 'laolin', 'xiaowen', 'xiaoyu', 'farmer', 'zhoubo'],
     nodes: [
       { k: 'bg', bg: 'cafe', cast: ['cafe'] },
-      S('拾光咖啡館的門口，漂書櫃上有幾本書被潮氣泡軟了。店主一本一本攤開，用夾子夾在繩子上晾著。'),
+      S('拾光咖啡館的門口，窗邊的書櫃上有幾本書被潮氣泡軟了。店主一本一本攤開，用夾子夾在繩子上晾著。'),
       {
         k: 'tap',
         prompt: '點點看店裡的東西',
         items: [
-          { label: '漂書櫃', x: 24, y: 62, then: [S('櫃子上貼著店主自己訂的規矩：每人每次最多拿 3 本，不收 18 禁。')] },
-          { label: '櫃檯', x: 74, y: 66, then: [S('櫃檯上擺著幾張小卡。客人大多是附近居民和學生，沒有一位是社員。')] },
+          { label: '書櫃', x: 24, y: 62, then: [S('櫃子上貼著店主自己訂的小規矩：看完的書，歡迎放回來給下一位。')] },
+          { label: '櫃檯', x: 74, y: 66, then: [S('櫃檯上擺著幾張小卡。客人大多是附近居民和學生，還沒有一位入社。')] },
         ],
       },
-      { k: 'bg', bg: 'phone', cast: [], phoneTitle: '十里方圓', view: 'shop', toast: '這是社員專屬的共同購買' },
-      S('店主想把新竹米擺在櫃檯，讓客人看看。可是點進去，畫面上寫著：「這是社員專屬的共同購買」。'),
-      W('cafe', '我的客人，大多不是社員啊……', 'worried'),
+      { k: 'bg', bg: 'phone', cast: [], phoneTitle: '社區合作社', view: 'shop', toast: '這次預購由社員先下單' },
+      S('店主想把新米擺在櫃檯，讓客人看看。可是點進去，畫面上寫著：「這次預購由社員先下單」。'),
+      W('cafe', '我的客人，大多還不是社員啊……', 'worried'),
       { k: 'bg', bg: 'cafe', cast: ['cafe'] },
       {
         k: 'pick',
@@ -298,30 +687,18 @@ export const STORIES: Record<'student' | 'cafe', ProtagonistStory> = {
         opts: [
           {
             text: '帶著這個問題去聊聊。',
-            then: [
-              {
-                k: 'chat',
-                title: '十里方圓・大家的群組',
-                msgs: [
-                  {
-        who: 'xiaowen',
-        post: { title: '永續聊聊・報名中', lines: ['週四晚上・水木書苑', '主題：颱風之後，我們能做什麼？'], badge: '非社員也可以來' },
-      },
-                ],
-              },
-              S('店主按下報名。'),
-            ],
+            then: [{ k: 'chat', title: GROUP_CHAT, msgs: [TALK_POST] }, S('店主按下報名。')],
             stance: { xiaowen: 1 },
           },
           {
-            text: '先去問經營者，咖啡館能不能當取貨點。',
+            text: '先去問經營者，咖啡館能不能設一個「小農角落」。',
             then: [
               {
                 k: 'chat',
                 title: '經營者',
                 msgs: [
-                  { who: 'cafe', text: '請問咖啡館可以當共購的取貨點嗎？' },
-                  { who: 'manager', text: '取貨點？我們現在都在清大校內，外面沒有先例。你週四來聊聊，大家一起想。', mood: 'worried' },
+                  { who: 'cafe', text: '請問咖啡館可以設一個小農角落，放預購單和入社說明嗎？' },
+                  { who: 'manager', text: '這我們還沒做過。你週四來聊聊，大家一起想。', mood: 'worried' },
                 ],
               },
             ],
@@ -333,8 +710,10 @@ export const STORIES: Record<'student' | 'cafe', ProtagonistStory> = {
           },
         ],
       },
+      { k: 'bg', bg: 'cafe', cast: ['cafe'] },
+      S('到了週四。'),
     ],
-        speak: [
+    speak: [
       S('店主坐在圈邊，手上握著還沒喝的熱茶。'),
       {
         k: 'pick',
@@ -342,90 +721,422 @@ export const STORIES: Record<'student' | 'cafe', ProtagonistStory> = {
         opts: [
           {
             text: '說出店裡客人的處境。',
-            then: [W('cafe', '我是拾光咖啡館的店主。我店裡的客人大多不是社員，這次想幫忙擺米，卻發現沒有入口。', 'worried')],
+            then: [W('cafe', '我是拾光咖啡館的店主。我店裡的客人大多還不是社員，這次想幫忙擺米，卻發現沒有入口。', 'worried')],
             stance: { xiaowen: 1 },
           },
           {
             text: '先說我能出什麼：場地。',
-            then: [W('cafe', '我是拾光咖啡館的店主。我可以出場地，讓共購多一個取貨的地方，但我的客人大多不是社員，要怎麼參加？', 'normal')],
+            then: [W('cafe', '我是拾光咖啡館的店主。我可以出場地，讓預購多一個據點，但我的客人大多還不是社員，要怎麼參加？', 'normal')],
             stance: { manager: 1 },
           },
         ],
       },
+      W('cafe', '我想提議：在店裡設一個「小農角落」，放預購單和入社說明，客人看了也能認識合作社。', 'normal'),
       S('圈裡安靜了一下，有人點頭，有人皺眉。'),
     ],
     voters: [
-      {
-        id: 'manager',
-        start: -1,
-        concern: '取貨點目前都在清大校內，外面還沒有先例。多一個點，就要多顧一個地方。',
-        options: [
-          { text: '取貨只收線上完成的訂單，咖啡館不收現金，不會增加你們的工作。', delta: 2, reply: '只領貨、不收錢……這樣確實不會多出工作。' },
-          { text: '先試辦一個月，不行就停。', delta: 1, reply: '試辦的話，我可以跟理事會提。' },
-          { text: '你們多派人手來幫忙就好。', delta: -1, reply: '人手要是夠，我早就派了。' },
-        ],
-      },
-      {
-        id: 'abin',
-        start: -1,
-        concern: '如果非社員也有入口，大家都不用入社了，那社員的意義是什麼？',
-        options: [
-          { text: '入口只開一般商品，每月共購還是限社員，店裡再放入社說明。', delta: 2, reply: '喔，這樣社員的好處還在，也讓人認識我們。' },
-          { text: '至少讓客人先認識合作社，再決定要不要入社。', delta: 1, reply: '嗯，先認識再入社，說得通。' },
-          { text: '社員身分本來就不重要吧。', delta: -1, reply: '（他放下茶杯）那我們這些社員在做什麼？' },
-        ],
-      },
-      {
-        id: 'laolin',
-        start: 0,
-        concern: '取貨點和入口，會不會要改章程？程序要走對。',
-        options: [
-          { text: '取貨點只是合作店家，不用改章程；入口是一般商品頁面，也不動社員資格。', delta: 2, reply: '不碰章程，那我就沒意見了。' },
-          { text: '那先寫成合作備忘，不寫進章程。', delta: 1, reply: '備忘可以，但要有人負責簽。' },
-          { text: '章程本來就該改了。', delta: -1, reply: '章程不是你說改就改。' },
-        ],
-      },
-      {
-        id: 'xiaowen',
-        start: 0,
-        concern: '我很想幫你，可是我要說服其他人，你能給我什麼材料？',
-        options: [
-          { text: '我準備一頁說明：店裡客人有多少、取貨流程怎麼走，你帶去理事會。', delta: 2, reply: '有一頁說明就好說，我來帶。' },
-          { text: '我先讓店員帶你看一次流程。', delta: 1, reply: '好，我過去看看。' },
-          { text: '你直接跟他們說就好。', delta: -1, reply: '我手上什麼都沒有，要怎麼說？' },
-        ],
-      },
+      V(
+        'manager',
+        -1,
+        '多一個據點，就要多顧一個地方，我們現在人力吃緊。',
+        ['角落只放預購單和說明，不收現金、不放貨，不會增加你們的工作。', '只放單子、不收錢不放貨……這樣確實不會多出工作。'],
+        ['先試辦一個月，不行就停。', '試辦的話，我可以帶去幹部會。'],
+        ['你們多派人手來幫忙就好。', '人手要是夠，我早就派了。'],
+      ),
+      V(
+        'abin',
+        -1,
+        '如果還不是社員的人也有入口，大家都不用入社了，那社員的意義是什麼？',
+        ['預購還是社員優先，店裡只放說明，讓客人先認識合作社再決定入社。', '喔，這樣社員的好處還在，也讓人認識我們。'],
+        ['至少讓客人先認識合作社，再決定要不要入社。', '嗯，先認識再入社，說得通。'],
+        ['社員身分本來就不重要吧。', '（他放下茶杯）那我們這些社員在做什麼？'],
+      ),
+      V(
+        'laolin',
+        0,
+        '這個角落算不算新規定？程序要走對。',
+        ['只是合作店家放說明，不改社員資格，我寫成合作備忘給你備查。', '不碰社員資格，那我就沒意見了。'],
+        ['那先寫成合作備忘，不寫進規定。', '備忘可以，但要有人負責簽。'],
+        ['規定本來就該改了。', '規定不是你說改就改。'],
+      ),
+      V(
+        'xiaowen',
+        0,
+        '我很想幫你，可是我要說服其他人，你能給我什麼材料？',
+        ['我準備一頁說明：店裡客人有多少、角落怎麼擺，你帶去幹部會。', '有一頁說明就好說，我來帶。'],
+        ['我先讓店員帶你看一次流程。', '好，我過去看看。'],
+        ['你直接跟他們說就好。', '我手上什麼都沒有，要怎麼說？'],
+      ),
     ],
     ally: {
       id: 'zhoubo',
       label: '請周伯幫腔',
-      line: '我是漂書站的巡迴志工，常常搬書到各個站。取貨我也可以順便幫忙，大家都認得我。',
+      line: '我常常幫店家和鄰居搬東西。角落要搬什麼、排什麼，我也可以順便幫忙，大家都認得我。',
     },
-    outcomes: {
-      carry: {
-        id: 'carry',
-        title: '成為取貨點',
-        story: '下個月的共購，拾光咖啡館的櫃檯多了一張桌子，上面放著新竹米的樣品和一張入社說明。有人推開門問：「這邊也能領？」',
-        state: m(6, 8, 6),
-      },
-      study: {
-        id: 'study',
-        title: '先試辦',
-        story: '經營者說先試辦一個月。店主把櫃檯留出一張空桌，在上面放了一盞小燈。',
-        state: m(5, 7, 5),
-      },
-      alone: {
-        id: 'alone',
-        title: '沒談成',
-        story: '沒有人接手。店主回店裡繼續晾書，手機沒有再亮。他心想：下次，我會準備更完整一點。',
-        state: m(4, 4, 5),
-      },
-    },
+    outcomes: outcomes(
+      ['成為合作據點', '下個月，拾光咖啡館的櫃檯多了一張小桌，上面放著新米的樣品和一張入社說明。有人推開門問：「這邊也能預購？」'],
+      ['先試辦', '經營者說先試辦一個月。店主把櫃檯留出一張空桌，在上面放了一盞小燈。'],
+      ['沒談成', '沒有人接手。店主回店裡繼續晾書，手機沒有再亮。他心想：下次，我會準備更完整一點。'],
+    ),
     reactions: {
-      manager: ['取貨點的事，我會帶去理事會。', '外面沒有先例，我還需要多想想。'],
+      manager: ['小農角落的事，我會帶去幹部會。', '這種做法我們沒試過，我還需要多想想。'],
       abin: ['只要社員的好處還在，我可以接受。', '我還是擔心社員的意義被稀釋。'],
-      laolin: ['不改章程的話，我沒意見。', '程序沒講清楚前，我沒辦法答應。'],
+      laolin: ['不改社員資格的話，我沒意見。', '程序沒講清楚前，我沒辦法答應。'],
       xiaowen: ['這份說明我拿去用，我來幫你說。', '我手上還缺材料，沒辦法保證。'],
+    },
+  },
+
+  // ===== 上班族 =====
+  worker: {
+    group: 'worker',
+    title: '午休十五分鐘',
+    tagline: '想幫忙，可是時間只有一點點。',
+    sdg: SDG(12, 17),
+    table: ['xiaoxiang', 'manager', 'abin', 'laolin', 'xiaowen', 'farmer', 'xiaoyu', 'cafe'],
+    nodes: [
+      { k: 'bg', bg: 'room', cast: ['xiaoxiang'] },
+      S('午休的茶水間，同事把手機遞過來：「這個新米是什麼？風災後好多人在買。」'),
+      {
+        k: 'tap',
+        prompt: '點點看茶水間裡的東西',
+        items: [
+          { label: '手機', x: 28, y: 56, then: [S('同事傳來的預購連結。頁面上寫著：「風雨過後・新米預購，不設成團門檻。」')] },
+          { label: '公布欄', x: 72, y: 40, then: [S('福委會的公布欄：月底快閃市集，徵攤位，需要明確的數量與日期。')] },
+        ],
+      },
+      W('xiaoxiang', '如果能把這批米帶進公司，大家也能幫上忙。', 'normal'),
+      {
+        k: 'pick',
+        prompt: '怎麼開始？',
+        opts: [
+          {
+            text: '先問福委會需要什麼。',
+            then: [S('他走到福委會的桌前問：「擺攤要先準備什麼？」對方說：「要有明確的數量和日期。」')],
+            stance: { laolin: 1 },
+          },
+          {
+            text: '先到群組問小雯能給多少。',
+            then: [
+              {
+                k: 'chat',
+                title: GROUP_CHAT,
+                msgs: [
+                  { who: 'xiaoxiang', text: '請問這批米，如果要帶進公司的快閃市集，最多能給多少？' },
+                  { who: 'xiaowen', text: '我幫你問問看，你先想想大概要幾份。', mood: 'happy' },
+                ],
+              },
+            ],
+            stance: { xiaowen: 1 },
+          },
+          {
+            text: '算了，午休只有十五分鐘。',
+            then: [S('鈴聲響了，他回到座位，但把那張公告拍了下來。')],
+          },
+        ],
+      },
+      { k: 'bg', bg: 'room', cast: ['xiaoxiang'] },
+      S('到了週四。'),
+    ],
+    speak: [
+      S('小祥坐在圈裡，手機螢幕上還留著那張公告的照片。'),
+      {
+        k: 'pick',
+        prompt: '要怎麼開口？',
+        opts: [
+          {
+            text: '說自己的處境。',
+            then: [W('xiaoxiang', '我在附近的公司上班，午休只有十五分鐘，平常很難參加這類活動，可是公司福委會每個月有快閃市集。', 'worried')],
+            stance: { xiaowen: 1 },
+          },
+          {
+            text: '先說數字。',
+            then: [W('xiaoxiang', '福委會月底有一場快閃市集，大概一百個人會逛。', 'normal')],
+            stance: { manager: 1 },
+          },
+        ],
+      },
+      W('xiaoxiang', '我想提議，讓新米到公司的快閃市集擺一次，讓上班族也能買、能幫忙。', 'normal'),
+      S('圈裡安靜了一下，有人點頭，有人在算數字。'),
+    ],
+    voters: [
+      V(
+        'manager',
+        -1,
+        '市集當天要人、要貨、要現場收款，人力吃緊。',
+        ['公司出人力搬運和收款，你們只要把貨送到門口，一次兩小時。', '貨送到門口、現場你們管，這我可以接。'],
+        ['先辦一次，看賣得怎麼樣。', '先辦一次的話，我可以。'],
+        ['你們公司那麼大，自己想辦法吧。', '（他皺眉）我們也不是用不完的人力。'],
+      ),
+      V(
+        'abin',
+        0,
+        '同事買完就沒了，會不會只是一次性的？',
+        ['攤位放一張小卡，邀請來聊聊，願意的人留聯絡方式。', '有後續的邀請，我比較放心。'],
+        ['我先請同事試吃，看誰想多了解。', '先請人試吃，也算個開始。'],
+        ['賣出去就好，管他後續。', '（他搖頭）那就只是一次生意。'],
+      ),
+      V(
+        'laolin',
+        0,
+        '福委會是另一個單位，誰跟誰合作要寫清楚。',
+        ['福委會出活動申請，我們這邊由一位社員簽名確認，雙方各留一份。', '雙方都有紙本，程序可以。'],
+        ['我先請福委會給你一份活動企劃。', '企劃拿來，我先看看。'],
+        ['先擺攤，之後再補文件。', '文件不能事後補。'],
+      ),
+      V(
+        'xiaowen',
+        0,
+        '我可以幫忙，可是要有具體的份數和日期。',
+        ['我問過福委會：預計一百人，一次最多五十份，日期訂月底週五。', '有數字有日期，我來排人手。'],
+        ['大概三十到五十份，日期我再問。', '大概的範圍也好，我先抓個空檔。'],
+        ['看當天賣多少再說。', '我手上什麼都沒有，要怎麼排？'],
+      ),
+    ],
+    ally: {
+      id: 'farmer',
+      label: '請小農幫腔',
+      line: '數量我來保證。福委會要多少，我先算給你們。',
+    },
+    outcomes: outcomes(
+      ['有人接手', '月底週五，公司大廳多了一張桌子，新米堆成一座小山。午休鈴聲一響，同事排成一列。小雯把聊聊的小卡放在桌角，小祥笑著遞出第一袋。'],
+      ['先試一次', '經營者說：「先給你三十份，不夠再補。」小祥在福委會表格上寫下 30，用力畫了個圈。'],
+      ['沒談成', '沒人接。小祥回到座位，把那張公告的照片設成桌布，心想：下次，先把數字和日期準備好。'],
+    ),
+    reactions: {
+      manager: ['貨送到門口、現場你們管，我可以接。', '人力我再看看，不過我記得你說的。'],
+      abin: ['有後續的邀請，我比較放心。', '我再想想，希望不只賣完就算了。'],
+      laolin: ['雙方都有紙本，程序可以。', '文件沒講清楚前，我沒辦法答應。'],
+      xiaowen: ['有數字有日期，我來排人手。', '我想幫你，可是還缺具體數字。'],
+    },
+  },
+
+  // ===== 家長 =====
+  parent: {
+    group: 'parent',
+    title: '鳥會沒東西吃嗎',
+    tagline: '我想讓孩子知道米從哪裡來。',
+    sdg: SDG(4, 2),
+    table: ['mama', 'manager', 'abin', 'laolin', 'xiaowen', 'farmer', 'xiaoyu', 'zhoubo'],
+    nodes: [
+      { k: 'bg', bg: 'room', cast: ['mama'] },
+      S('放學後，孩子抱著書包問：「媽媽，稻子倒了，鳥會沒東西吃嗎？」'),
+      {
+        k: 'tap',
+        prompt: '點點看家裡的東西',
+        items: [
+          { label: '窗外', x: 72, y: 34, then: [S('雲散了，天空藍得有點刺眼，可是田裡的水，聽說還沒退。')] },
+          { label: '孩子的畫', x: 28, y: 56, then: [S('一大片金黃稻田，旁邊歪歪扭扭寫著「我想去看」。')] },
+        ],
+      },
+      W('mama', '孩子想去看田。可是……水還沒退，我也不放心。', 'worried'),
+      {
+        k: 'pick',
+        prompt: '怎麼回孩子？',
+        opts: [
+          {
+            text: '答應等水退再帶他去。',
+            then: [S('孩子眼睛一亮：「真的嗎？」她點點頭。')],
+            stance: { abin: 1 },
+          },
+          {
+            text: '先講一個稻子的故事。',
+            then: [S('她把米從哪裡來，一粒一粒講給孩子聽。孩子聽得很專心。')],
+            stance: { xiaowen: 1 },
+          },
+          {
+            text: '下次再說。',
+            then: [S('孩子低下頭，把畫收進書包。')],
+          },
+        ],
+      },
+      S('她把群組裡那則「歡迎所有人來聊聊」的公告，看了很久。'),
+      S('到了週四。'),
+    ],
+    speak: [
+      S('林媽媽坐在圈裡，孩子的畫摺好放在包包裡。'),
+      {
+        k: 'pick',
+        prompt: '要怎麼開口？',
+        opts: [
+          {
+            text: '說孩子的話。',
+            then: [W('mama', '我孩子問我：稻子倒了，鳥會沒東西吃嗎？我想，孩子也該知道米是怎麼來的。', 'normal')],
+            stance: { xiaowen: 1 },
+          },
+          {
+            text: '說安全的擔心。',
+            then: [W('mama', '我想讓孩子去看田，可是我最擔心安全，想先聽聽大家的意見。', 'worried')],
+            stance: { laolin: 1 },
+          },
+        ],
+      },
+      W('mama', '我想提議「親子看田日」：等水退、稻子收完之後，辦一次小小的親子認田。', 'normal'),
+      S('圈裡安靜了一下，有人露出笑容，有人在想安全。'),
+    ],
+    voters: [
+      V(
+        'manager',
+        -1,
+        '辦活動要人帶、要排時間，人力吃緊。',
+        ['帶隊的是家長志工，你們只要借田的位置和時間。', '家長自己帶的話，我可以借地方。'],
+        ['先辦一場小的，十個孩子。', '十個孩子的話，我可以先試試。'],
+        ['出了事你們自己負責。', '（他皺眉）這種話，只會讓人更不敢答應。'],
+      ),
+      V(
+        'abin',
+        0,
+        '孩子進田會不會踩壞稻子？',
+        ['等水退、稻子收完，只走田埂，每位大人看顧兩個孩子，請小農畫出可以走的路。', '有路線、有大人看，我放心。'],
+        ['我先去田邊看一次，確認哪裡不能進。', '你先去看一次，我比較安心。'],
+        ['孩子本來就愛亂跑，不然怎麼學。', '（他搖頭）田是小農一整年的心血。'],
+      ),
+      V(
+        'laolin',
+        0,
+        '田是小農的，要先經過他同意，孩子的安全也要有保障。',
+        ['先問小農同意，再請每位家長簽同意書，我寫範本給你看。', '有同意書和小農點頭，我沒意見。'],
+        ['我先請小農確認時間，再回報你。', '先問小農，這個順序對。'],
+        ['口頭說一下就好。', '孩子的事，不能只靠口頭。'],
+      ),
+      V(
+        'xiaowen',
+        0,
+        '我可以幫忙宣傳，可是要有時間、地點、人數。',
+        ['週六早上九點到十一點，限十個孩子，我整理成一張海報。', '時間人數都有了，我來發海報。'],
+        ['大概週末早上，人數先抓十個。', '大概的時間也行，我先預告一下。'],
+        ['你看著發就好。', '我手上什麼都沒有，要怎麼發？'],
+      ),
+    ],
+    ally: {
+      id: 'xiaoyu',
+      label: '請小宇幫腔',
+      line: '我可以當小隊長帶孩子走田埂，也會一直在他們身邊。',
+    },
+    outcomes: outcomes(
+      ['有人接手', '收割後的第一個週六，十個孩子站在田埂上，小農蹲下來，把一把稻穗放進其中一個孩子手裡。林媽媽的孩子把那張畫攤開，舉得高高的。'],
+      ['先找幾位家長聊', '經營者說：「先找幾位家長聊聊安全和路線。」林媽媽把畫貼在冰箱上，旁邊寫了一個日期，打了個問號。'],
+      ['沒談成', '沒人接。孩子問：「所以不去了嗎？」林媽媽想了想：「去。媽媽先自己去看一次，回來告訴你哪裡可以走。」'],
+    ),
+    reactions: {
+      manager: ['家長自己帶的話，我可以借地方。', '人力和保險我還要想想，不過我會記得這件事。'],
+      abin: ['有路線、有大人看，我放心。', '我再想想，田要先顧好。'],
+      laolin: ['有同意書和小農點頭，我沒意見。', '孩子的安全沒講清楚前，我沒辦法答應。'],
+      xiaowen: ['時間人數都有了，我來發海報。', '我想幫你，但還缺時間和人數。'],
+    },
+  },
+
+  // ===== 退休居民 =====
+  retiree: {
+    group: 'retiree',
+    title: '搬箱子還行',
+    tagline: '我老了，但還有用。',
+    sdg: SDG(10, 11),
+    table: ['zhoubo', 'manager', 'abin', 'laolin', 'xiaowen', 'wang', 'xiaoyu', 'farmer'],
+    nodes: [
+      { k: 'bg', bg: 'room', cast: ['zhoubo', 'wang'] },
+      S('清晨散步，周伯看見王阿姨站在社區小店門口，對著手機皺眉。'),
+      W('wang', '大家說這次預購很多人訂，我也想訂，可是……我不會。', 'worried'),
+      {
+        k: 'tap',
+        prompt: '點點看門口的東西',
+        items: [
+          { label: '手機', x: 30, y: 56, then: [S('螢幕停在登入頁，輸入欄還空著。')] },
+          { label: '現金', x: 70, y: 56, then: [S('王阿姨手裡的現金，被捏得皺皺的。')] },
+        ],
+      },
+      S('周伯想起年輕時種過田，現在搬箱子也還行。'),
+      {
+        k: 'pick',
+        prompt: '怎麼幫？',
+        opts: [
+          {
+            text: '幫她下單。',
+            then: [S('他接過手機，幾下就按好了。王阿姨說謝謝，眼神卻有些落寞：「下次還是不會。」')],
+            stance: { xiaowen: 1 },
+          },
+          {
+            text: '教她一步一步按。',
+            then: [S('他站在旁邊，一步一步說：「這裡點一下，這裡輸入。」王阿姨按得很慢，但按完了。')],
+            stance: { abin: 1 },
+          },
+          {
+            text: '說她自己學。',
+            then: [S('王阿姨苦笑：「我老了，學不來。」')],
+          },
+        ],
+      },
+      S('到了週四。'),
+    ],
+    speak: [
+      S('周伯坐在圈裡，把手放在膝上，想了想要怎麼說。'),
+      {
+        k: 'pick',
+        prompt: '要怎麼開口？',
+        opts: [
+          {
+            text: '說王阿姨的事。',
+            then: [W('zhoubo', '今天早上我碰到一位鄰居，現金買了一輩子的菜，這次想跟著訂米，卻不知道怎麼按。', 'normal')],
+            stance: { xiaowen: 1 },
+          },
+          {
+            text: '說自己能做的。',
+            then: [W('zhoubo', '我老了，可是搬箱子還行，也認識很多不會用手機的鄰居。', 'normal')],
+            stance: { manager: 1 },
+          },
+        ],
+      },
+      W('zhoubo', '我想提議：每週找一個固定時間，陪不會用網路的鄰居一起下單，順便幫忙搬貨。', 'normal'),
+      S('圈裡安靜了一下，有人點頭，有人在想怎麼排。'),
+    ],
+    voters: [
+      V(
+        'manager',
+        -1,
+        '陪下單要有人顧、有地方，怕變成我們的負擔。',
+        ['借社區現成的角落，由長輩志工自己顧，每週一次兩小時，你們不用出人。', '現成的地方、長輩自己顧，我可以接。'],
+        ['先辦一次，看有多少人來。', '先辦一次的話，我可以。'],
+        ['他們自己想辦法吧。', '（他沉下臉）這不是我們該說的話。'],
+      ),
+      V(
+        'abin',
+        0,
+        '怕長輩被騙，或教的人碰到帳號密碼。',
+        ['陪的人只看不碰，長輩自己按確認，帳號密碼不留，也不收現金。', '只陪不碰，我放心。'],
+        ['先由我們認識的人陪，不找陌生人。', '認識的人先陪，這樣比較安全。'],
+        ['長輩沒那麼容易被騙吧。', '（他搖頭）被騙的人，通常都覺得自己不會。'],
+      ),
+      V(
+        'laolin',
+        0,
+        '要有固定場地和時間，誰負責，不能今天一個明天一個。',
+        ['固定每週六上午，我當負責人，每次簽到，有事先通知你。', '有固定時間和負責人，我願意幫你記錄。'],
+        ['我先寫一份簡單的班表。', '班表拿來，我先看看。'],
+        ['有空就來，沒空就算了。', '（他皺眉）這樣沒人敢依靠。'],
+      ),
+      V(
+        'xiaowen',
+        0,
+        '我想幫忙，可是要有人統計誰需要、誰來教。',
+        ['我做一張報名表，一欄寫需要什麼幫忙，一欄寫誰來教，你統計。', '有報名表我就能排，我來統計。'],
+        ['先請想學的長輩留名字。', '先留名字也好，我幫你收。'],
+        ['你看著安排就好。', '我手上什麼都沒有，要怎麼排？'],
+      ),
+    ],
+    ally: {
+      id: 'wang',
+      label: '請王阿姨幫腔',
+      line: '我沒有票，可是我就是不會下單的那一個。有人陪著我，我才敢按。',
+    },
+    outcomes: outcomes(
+      ['有人接手', '每週六上午，社區角落多了一張長桌，桌上放著幾支手機和一疊大字報。王阿姨按下確認，眼睛亮了：「出來了！」周伯在旁笑，扛起她的那一袋米。'],
+      ['先辦一次', '經營者說：「先辦一次，看有多少人來。」周伯在日曆上圈起一個週六，又用鉛筆寫了「王阿姨」。'],
+      ['沒談成', '沒人接。傍晚，周伯敲了王阿姨的門：「來，我一步一步陪妳按一次。」兩個人擠在小桌前，手機螢幕亮到天黑。'],
+    ),
+    reactions: {
+      manager: ['現成的地方、長輩自己顧，我可以接。', '人力我還在想，不過我會記得你說的。'],
+      abin: ['只陪不碰，我放心。', '我再想想，長輩的安全最重要。'],
+      laolin: ['有固定時間和負責人，我願意幫你記錄。', '時間和負責人沒講清楚前，我沒辦法答應。'],
+      xiaowen: ['有報名表我就能排，我來統計。', '我想幫你，可是還缺具體資料。'],
     },
   },
 }

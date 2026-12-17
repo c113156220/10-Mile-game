@@ -1,20 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTypewriter } from '../components/useTypewriter'
 import type { Mood } from '../types'
-import { BYSTANDERS, PEOPLE, STORIES, TRUNK, labelOf, talkOpening } from './data'
+import { PEOPLE, STORIES, TRUNK, groupOf, labelOf, talkOpening } from './data'
 import { CastRow, ChatView, Closeup, Hotspot, PhoneFrame, RingCast, ShopView, StageBg, StageFrame } from './Stage'
-import type { Bg, ChatMsg, Node, OutcomeDef, TyphoonResult, VoterId } from './types'
+import type { Bg, ChatMsg, GroupId, Node, OutcomeDef, TyphoonResult, VoterId } from './types'
 
 type Say = Extract<Node, { k: 'say' }>
 type Pick = Extract<Node, { k: 'pick' }>
 type Tap = Extract<Node, { k: 'tap' }>
 
-const FIXED_TALK = ['xiaowen', 'farmer', 'manager', 'abin', 'laolin']
 const ROUNDS = 3
 const clamp = (n: number) => Math.max(-2, Math.min(2, n))
 /** 有票者的態度會寫在臉上 */
 const stanceMood = (n: number): Mood => (n >= 2 ? 'happy' : n === 1 ? 'normal' : n === 0 ? 'worried' : 'angry')
-const CONCERN_MOOD: Record<VoterId, Mood> = { manager: 'worried', abin: 'worried', laolin: 'normal', xiaowen: 'worried' }
+const concernMood = (voter: VoterId): Mood => (voter === 'laolin' ? 'normal' : 'worried')
 const replyMood = (voter: VoterId, delta: number): Mood => (delta >= 2 ? 'happy' : delta === 1 ? 'normal' : voter === 'manager' ? 'angry' : 'worried')
 
 /** 打字機對話框：沒打完時點一下顯示全文，打完再點一下繼續。 */
@@ -53,28 +52,23 @@ type Phase =
   | { t: 'ally'; voter: VoterId }
   | { t: 'end' }
 
-export default function TyphoonPlay({ group, onFinish }: { group: 'student' | 'cafe'; onFinish: (r: TyphoonResult) => void }) {
+export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFinish: (r: TyphoonResult) => void }) {
   const story = STORIES[group]
-  const player = story.group === 'student' ? 'xiaoyu' : 'cafe'
+  const player = groupOf(story.group).person
 
-  // 同桌的人：固定 5 位 + 另一條故事的主角 + 一位路人（咖啡館線固定是周伯，因為他要幫腔）
-  const bystander = useMemo(() => {
-    if (group === 'cafe') return BYSTANDERS.find((b) => b.id === 'zhoubo')!
-    const pool = BYSTANDERS.filter((b) => b.id !== 'zhoubo' || Math.random() < 0.5)
-    return pool[Math.floor(Math.random() * pool.length)]
-  }, [group])
-  const talkCast = useMemo(() => [player, ...FIXED_TALK, ...story.castExtra, bystander.id], [player, story, bystander])
+  // 同桌的人：每條故事自己指定 8 位（含玩家、4 位有票者與盟友）
+  const talkCast = story.table
 
   const script = useMemo<Node[]>(
     () => [
       ...TRUNK,
       ...story.nodes,
       { k: 'bg', bg: 'talk', cast: talkCast },
-      ...talkOpening(bystander),
+      ...talkOpening(story),
       ...story.speak,
       { k: 'persuade' },
     ],
-    [story, talkCast, bystander],
+    [story, talkCast],
   )
 
   const [bg, setBg] = useState<Bg>('night')
@@ -268,6 +262,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: 'student' | 'c
     onFinish({
       group: story.group,
       storyTitle: story.title,
+      sdg: story.sdg,
       outcome,
       state: outcome.state,
       log: log.current,
@@ -302,7 +297,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: 'student' | 'c
 
   const phoneNode =
     bg === 'phone' ? (
-      <PhoneFrame title={phoneTitle ?? '十里方圓'} toast={toast}>
+      <PhoneFrame title={phoneTitle ?? '社區合作社'} toast={toast}>
         {chat ? <ChatView msgs={chat.msgs} shown={chat.n} player={player} /> : view === 'shop' ? <ShopView onBuy={shopTap('購買')} onJoin={shopTap('入社說明')} /> : null}
       </PhoneFrame>
     ) : undefined
@@ -377,7 +372,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: 'student' | 'c
               {voterIds
                 .filter((v) => !addressed.includes(v))
                 .map((v) => (
-                  <button key={v} type="button" className="option" onClick={() => { setSpeaker(v); setCurMood(CONCERN_MOOD[v]); setPhase({ t: 'concern', voter: v }) }}>
+                  <button key={v} type="button" className="option" onClick={() => { setSpeaker(v); setCurMood(concernMood(v)); setPhase({ t: 'concern', voter: v }) }}>
                     <span className="option-id">談</span>
                     <span className="option-text">跟 {PEOPLE[v].name} 談</span>
                   </button>

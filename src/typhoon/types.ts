@@ -24,15 +24,15 @@ export interface Group {
   vote: boolean
   /** 抽中這個群體時，玩家扮演的人 */
   person: string
-  /** 第一階段是否已有完整故事 */
+  /** 是否已有完整故事 */
   playable: boolean
 }
 
-export type Bg = 'night' | 'field' | 'phone' | 'talk' | 'cafe' | 'door'
+export type Bg = 'night' | 'field' | 'phone' | 'talk' | 'cafe' | 'door' | 'room'
 
-/** 能被說服的有票者 */
-export type VoterId = 'manager' | 'abin' | 'laolin' | 'xiaowen'
-export type Stance = Partial<Record<VoterId, number>>
+/** 能被說服的有票者：每條故事自己指定 4 位（人物 id） */
+export type VoterId = string
+export type Stance = Record<VoterId, number>
 
 export interface ChatMsg {
   who: string
@@ -82,11 +82,21 @@ export interface OutcomeDef {
   state: MState
 }
 
+/** 對應的聯合國永續發展目標（只標示，不放真實統計） */
+export interface Sdg {
+  n: number
+  name: string
+}
+
 export interface ProtagonistStory {
   /** 玩家扮演的群體 */
   group: GroupId
   title: string
   tagline: string
+  /** 這條故事對應的 SDGs */
+  sdg: Sdg[]
+  /** 聊聊現場同桌的 8 個人（含玩家、4 位有票者與盟友） */
+  table: string[]
   /** 起：從颱風夜到說出口之前 */
   nodes: Node[]
   /** 聊聊現場開場之後，玩家第一次開口 */
@@ -97,13 +107,12 @@ export interface ProtagonistStory {
   outcomes: Record<OutcomeDef['id'], OutcomeDef>
   /** 說服結束後，每位有票者的最後一句（同意／還沒） */
   reactions: Record<VoterId, [string, string]>
-  /** 聊聊場上固定的其他人（不含有票者、小農與選用的路人） */
-  castExtra: string[]
 }
 
 export interface TyphoonResult {
   group: GroupId
   storyTitle: string
+  sdg: Sdg[]
   outcome: OutcomeDef
   state: MState
   log: { who: string; text: string }[]

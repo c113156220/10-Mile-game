@@ -32,10 +32,10 @@ export function ShopView({ onBuy, onJoin }: { onBuy?: () => void; onJoin?: () =>
   return (
     <div className="st-shop">
       <div className="st-rice" />
-      <div className="st-shop-title">風雨過後共購・新竹米</div>
+      <div className="st-shop-title">風雨過後・新米預購</div>
       <div className="st-shop-tags">
-        <span>每月共同購買</span>
-        <span>社員價</span>
+        <span>預購開跑</span>
+        <span>社員優先</span>
       </div>
       {onBuy ? (
         <button type="button" className="st-buy hot" onClick={onBuy}>購買</button>
@@ -122,6 +122,13 @@ export function StageBg({ bg, phone }: { bg: Bg; phone?: ReactNode }) {
             <i /><i /><i /><i />
           </div>
           <div className="st-counter" />
+        </>
+      )}
+      {bg === 'room' && (
+        <>
+          <div className="st-roomwin"><span /><span /></div>
+          <div className="st-roomboard" />
+          <div className="st-roomtable" />
         </>
       )}
       {bg === 'door' && (

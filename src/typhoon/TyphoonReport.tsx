@@ -1,7 +1,7 @@
 import PixelCharacter from '../components/PixelCharacter'
 import SharedMeters from '../components/SharedMeters'
 import { LEVELS, levelOf } from '../life/exp'
-import { PEOPLE } from './data'
+import { PEOPLE, groupOf } from './data'
 import type { TyphoonResult } from './types'
 
 export default function TyphoonReport({
@@ -19,7 +19,7 @@ export default function TyphoonReport({
 }) {
   const lvl = levelOf(expTotal)
   const nextLvl = LEVELS.find((l) => l.at > expTotal)
-  const player = PEOPLE[result.group === 'student' ? 'xiaoyu' : 'cafe']
+  const player = PEOPLE[groupOf(result.group).person]
   return (
     <div className="screen">
       <div className="topbar">
@@ -37,6 +37,10 @@ export default function TyphoonReport({
         <div className="ending-title">{result.outcome.title}</div>
         <p className="ending-story">{result.outcome.story}</p>
         <p className="note">四位有票的人裡，有 {result.agree} 位站在你這邊。每個決定都有得有失，沒有標準答案。</p>
+      </div>
+      <div className="panel">
+        <div className="ending-title">對應的永續發展目標（SDGs）</div>
+        <p className="chat">{result.sdg.map((g) => `SDG ${g.n} ${g.name}`).join('、')}</p>
       </div>
       <SharedMeters state={result.state} />
       <div className="panel">
@@ -72,7 +76,7 @@ export default function TyphoonReport({
       <button type="button" className="btn btn-secondary" onClick={onHome}>
         回首頁
       </button>
-      <p className="note">本遊戲的情境、角色與數值皆為虛構模擬，並非合作社真實發生的事。</p>
+      <p className="note">故事皆為虛構，人物、情境與數值與任何真實事件無關。SDGs 標示僅表示故事主題的關聯。</p>
     </div>
   )
 }
