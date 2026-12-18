@@ -123,7 +123,7 @@ export function Reaction({ text, cast, speaker, player, stances }: { text: strin
   const h = hashOf(text)
   const others = cast.filter((id) => id !== speaker && id !== player && PEOPLE[id])
   if (h % 3 !== 0 || others.length === 0) return null
-  const who = others[(h >> 3) % others.length]
+  const who = others[(h >>> 3) % others.length]
   const st = stances?.[who]
   const pool = st === undefined ? REACT_NEUTRAL : st >= 1 ? REACT_YES : st === 0 ? REACT_MAYBE : REACT_NO
   return (
@@ -131,7 +131,7 @@ export function Reaction({ text, cast, speaker, player, stances }: { text: strin
       <Face id={who} size={26} />
       <span>
         <b>{PEOPLE[who].name}</b>
-        {pool[(h >> 6) % pool.length]}
+        {pool[(h >>> 6) % pool.length]}
       </span>
     </div>
   )
