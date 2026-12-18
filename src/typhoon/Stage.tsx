@@ -51,31 +51,88 @@ export function ShopView({ onBuy, onJoin }: { onBuy?: () => void; onJoin?: () =>
   )
 }
 
-export function ChatView({ msgs, shown, player }: { msgs: ChatMsg[]; shown: number; player: string }) {
+/** 訊息時間：沒指定就從晚上 9:40 起，依順序一則一則往後排。 */
+const msgTime = (m: ChatMsg, i: number) => {
+  if (m.time) return m.time
+  const t = 21 * 60 + 40 + i + (i >> 1)
+  return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`
+}
+
+/** 群組聊天：日期分隔、傳送時間、已讀、對方正在輸入。 */
+export function ChatView({ msgs, shown, player, typing }: { msgs: ChatMsg[]; shown: number; player: string; typing?: string }) {
+  const visible = msgs.slice(0, shown)
+  let lastMine = -1
+  visible.forEach((m, i) => {
+    if (m.who === player) lastMine = i
+  })
   return (
     <div className="st-chat">
-      {msgs.slice(0, shown).map((m, i) => {
+      <div className="st-date"><span>今天</span></div>
+      {visible.map((m, i) => {
         const mine = m.who === player
         return (
           <div key={i} className={`st-msg${mine ? ' mine' : ''}`}>
             {!mine && <Face id={m.who} mood={m.mood} />}
             <div className="st-msg-main">
               {!mine && <span className="st-msg-name">{labelOf(m.who)}</span>}
-              {m.post ? (
-                <div className="st-post">
-                  <b className="st-post-title">{m.post.title}</b>
-                  {m.post.lines.map((l) => (
-                    <span key={l}>{l}</span>
-                  ))}
-                  <em className="st-post-badge">{m.post.badge}</em>
-                </div>
-              ) : (
-                <div className="st-bubbletext">{m.text}</div>
-              )}
+              <div className="st-bubblerow">
+                {m.post ? (
+                  <div className="st-post">
+                    <b className="st-post-title">{m.post.title}</b>
+                    {m.post.lines.map((l) => (
+                      <span key={l}>{l}</span>
+                    ))}
+                    <em className="st-post-badge">{m.post.badge}</em>
+                  </div>
+                ) : (
+                  <div className="st-bubbletext">{m.text}</div>
+                )}
+                <span className="st-meta">
+                  {i === lastMine && <span>已讀 {Math.min(2 + shown, 12)}</span>}
+                  <span>{msgTime(m, i)}</span>
+                </span>
+              </div>
             </div>
           </div>
         )
       })}
+      {typing && (
+        <div className="st-msg">
+          <Face id={typing} />
+          <div className="st-msg-main">
+            <span className="st-msg-name">{labelOf(typing)}</span>
+            <div className="st-bubbletext st-typing" aria-label="正在輸入">
+              <i /><i /><i />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+const REACT_NEUTRAL = ['嗯。', '喔？', '原來如此。', '（點點頭）']
+const REACT_YES = ['嗯嗯。', '對啊。', '有道理。']
+const REACT_MAYBE = ['嗯……', '這樣喔。', '是喔……']
+const REACT_NO = ['唉。', '……', '這個嘛……']
+
+const hashOf = (t: string) => Array.from(t).reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
+
+/** 有人說話時，桌邊偶爾有別人跟著應一聲（約三句一次）。依台詞算出，同一句每次都一樣。 */
+export function Reaction({ text, cast, speaker, player, stances }: { text: string; cast: string[]; speaker: string; player?: string; stances?: Record<string, number> }) {
+  const h = hashOf(text)
+  const others = cast.filter((id) => id !== speaker && id !== player && PEOPLE[id])
+  if (h % 3 !== 0 || others.length === 0) return null
+  const who = others[(h >> 3) % others.length]
+  const st = stances?.[who]
+  const pool = st === undefined ? REACT_NEUTRAL : st >= 1 ? REACT_YES : st === 0 ? REACT_MAYBE : REACT_NO
+  return (
+    <div key={text} className="st-react">
+      <Face id={who} size={26} />
+      <span>
+        <b>{PEOPLE[who].name}</b>
+        {pool[(h >> 6) % pool.length]}
+      </span>
     </div>
   )
 }

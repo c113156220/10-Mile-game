@@ -428,3 +428,28 @@ button.st-buy, button.st-link { font: inherit; cursor: pointer; }
 .menu-back { flex: 1 1 0; background: #fffdf5; color: var(--forest); }
 .menu-go { flex: 2 1 0; background: var(--forest); color: #fffdf5; font-size: 18px; }
 .menu-go.off { background: #d9d2bb; color: #5c4636; cursor: default; }
+
+/* 手機群組：日期、時間、已讀、正在輸入 */
+.st-date { text-align: center; margin-bottom: 2px; }
+.st-date span { display: inline-block; font-size: 10px; color: #fffdf5; background: rgba(90, 70, 54, 0.55); padding: 1px 10px; }
+.st-bubblerow { display: flex; align-items: flex-end; gap: 4px; min-width: 0; }
+.st-msg.mine .st-bubblerow { flex-direction: row-reverse; }
+.st-meta { flex: none; display: flex; flex-direction: column; gap: 0; font-size: 9px; line-height: 1.25; color: #80634c; white-space: nowrap; }
+.st-msg.mine .st-meta { align-items: flex-end; }
+.st-typing { display: flex; gap: 4px; align-items: center; padding: 9px 10px; }
+.st-typing i { width: 6px; height: 6px; background: #80634c; animation: typing-dot 1s steps(2) infinite; }
+.st-typing i:nth-child(2) { animation-delay: 0.2s; }
+.st-typing i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing-dot { 50% { opacity: 0.25; transform: translateY(-2px); } }
+.st-chatnext:disabled { opacity: 0.7; cursor: default; }
+
+/* 圍桌：旁人應一聲、特寫時說話的小氣泡 */
+.st-react { position: absolute; left: 8px; bottom: 8px; z-index: 7; display: flex; align-items: center; gap: 6px; max-width: 70%; background: #fffdf5; border: 3px solid #80634c; padding: 3px 8px 3px 4px; font-size: 14px; font-weight: 700; color: #4a3a2e; pointer-events: none; opacity: 0; animation: react-in 3.4s steps(8) 1.1s both; }
+.st-react b { display: block; font-size: 10px; color: #80634c; }
+@keyframes react-in { 0% { opacity: 0; transform: translateY(8px); } 12%, 80% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; } }
+.st-portrait::after { content: ''; position: absolute; left: -26px; top: -4px; width: 34px; height: 22px; background: #fffdf5 radial-gradient(circle, #80634c 2.5px, transparent 3px) 0 0 / 11px 22px; border: 3px solid #80634c; animation: talk-dots 0.9s steps(2) infinite; }
+@keyframes talk-dots { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) {
+  .st-typing i, .st-portrait::after { animation: none; }
+  .st-react { animation: none; opacity: 1; }
+}

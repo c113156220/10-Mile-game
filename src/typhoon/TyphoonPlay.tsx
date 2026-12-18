@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTypewriter } from '../components/useTypewriter'
 import type { Mood } from '../types'
 import { PEOPLE, STORIES, TRUNK, groupOf, labelOf, talkOpening } from './data'
-import { CastRow, ChatView, Closeup, Hotspot, PhoneFrame, RingCast, ShopView, StageBg, StageFrame } from './Stage'
+import { CastRow, ChatView, Closeup, Hotspot, PhoneFrame, Reaction, RingCast, ShopView, StageBg, StageFrame } from './Stage'
 import type { Bg, ChatMsg, GroupId, Node, OutcomeDef, TyphoonResult, VoterId } from './types'
 
 type Say = Extract<Node, { k: 'say' }>
@@ -79,7 +79,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
   const [tap, setTap] = useState<{ node: Tap; left: Tap['items'] } | null>(null)
   const [persuading, setPersuading] = useState(false)
   const [title, setTitle] = useState<string[] | null>(null)
-  const [chat, setChat] = useState<{ title: string; msgs: ChatMsg[]; n: number; waiting: boolean } | null>(null)
+  const [chat, setChat] = useState<{ title: string; msgs: ChatMsg[]; n: number; waiting: boolean; typing?: string } | null>(null)
   const [view, setView] = useState<'shop' | undefined>()
   const [toast, setToast] = useState<string | undefined>()
   const [curMood, setCurMood] = useState<Mood>('normal')
@@ -170,10 +170,22 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
 
   const next = () => run(queue.current)
 
+  const typingTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(typingTimer.current), [])
+
   const advanceChat = () => {
-    if (!chat) return
-    if (chat.n < chat.msgs.length) setChat({ ...chat, n: chat.n + 1 })
-    else {
+    if (!chat || chat.typing) return
+    if (chat.n < chat.msgs.length) {
+      const nextMsg = chat.msgs[chat.n]
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (nextMsg.who === player || calm) {
+        setChat({ ...chat, n: chat.n + 1 })
+        return
+      }
+      // 別人傳訊息前，先看到「正在輸入…」
+      setChat({ ...chat, typing: nextMsg.who })
+      typingTimer.current = window.setTimeout(() => setChat((c) => (c ? { ...c, n: c.n + 1, typing: undefined } : c)), 800)
+    } else {
       setChat({ ...chat, waiting: false })
       run(queue.current)
     }
@@ -287,6 +299,19 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
   })
   const inTalk = bg === 'talk' && viewCast.length > 0
   const closeup = inTalk && !!speaker && speaker !== player && viewCast.includes(speaker) && !outcome
+  /** 現在正在說的那句話（圍桌時用來決定旁人要不要應一聲） */
+  const spoken =
+    line?.who
+      ? line.text
+      : persuading
+        ? phase.t === 'concern'
+          ? cfg(phase.voter).concern
+          : phase.t === 'reply'
+            ? phase.text
+            : phase.t === 'ally'
+              ? story.ally.line
+              : undefined
+        : undefined
   const castProps = { cast: viewCast, speaker, player, stances: stanceMap, moods, pulse }
 
   /** 購買頁上的按鈕對應到 tap 節點裡同名的項目 */
@@ -298,7 +323,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
   const phoneNode =
     bg === 'phone' ? (
       <PhoneFrame title={phoneTitle ?? '社區合作社'} toast={toast}>
-        {chat ? <ChatView msgs={chat.msgs} shown={chat.n} player={player} /> : view === 'shop' ? <ShopView onBuy={shopTap('購買')} onJoin={shopTap('入社說明')} /> : null}
+        {chat ? <ChatView msgs={chat.msgs} shown={chat.n} player={player} typing={chat.typing} /> : view === 'shop' ? <ShopView onBuy={shopTap('購買')} onJoin={shopTap('入社說明')} /> : null}
       </PhoneFrame>
     ) : undefined
 
@@ -318,6 +343,9 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
         <StageBg bg={bg} phone={phoneNode} />
         {viewCast.length > 0 && (inTalk ? <RingCast {...castProps} mini={closeup} /> : <CastRow {...castProps} />)}
         {closeup && speaker && <Closeup id={speaker} mood={curMood} />}
+        {inTalk && speaker && spoken && !outcome && (
+          <Reaction text={spoken} cast={viewCast} speaker={speaker} player={player} stances={stanceMap} />
+        )}
         {tap &&
           view !== 'shop' &&
           tap.left.map((it, i) => <Hotspot key={it.label} label={it.label} x={it.x} y={it.y} onTap={() => tapItem(i)} />)}
@@ -330,8 +358,8 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
 
       <div className="st-ui">
         {chat?.waiting && (
-          <button type="button" className="panel st-prompt st-chatnext" onClick={advanceChat}>
-            {chat.n < chat.msgs.length ? '點一下，看下一則' : '繼續'}
+          <button type="button" className="panel st-prompt st-chatnext" disabled={!!chat.typing} onClick={advanceChat}>
+            {chat.typing ? `${PEOPLE[chat.typing]?.name ?? '對方'} 正在輸入…` : chat.n < chat.msgs.length ? '點一下，看下一則' : '繼續'}
             <span className="dialog-caret">▼</span>
           </button>
         )}

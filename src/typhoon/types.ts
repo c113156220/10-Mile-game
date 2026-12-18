@@ -38,6 +38,8 @@ export interface ChatMsg {
   who: string
   text?: string
   mood?: Mood
+  /** 顯示的傳送時間（如 21:42）；沒給就依順序自動排 */
+  time?: string
   /** 公告卡片：有給就用卡片顯示，不是一般訊息 */
   post?: { title: string; lines: string[]; badge: string }
 }
