@@ -415,10 +415,6 @@ button.st-buy, button.st-link { font: inherit; cursor: pointer; }
 .menu-pill { flex: none; font-size: 13px; font-weight: 700; padding: 3px 10px; background: var(--forest); color: #fffdf5; }
 .menu-pill.off { background: #d9d2bb; color: #5c4636; }
 .menu-line { font-size: 15px; line-height: 1.5; min-height: 45px; color: var(--brown); }
-.menu-roles { border-top: 2px dashed #cdbd9f; padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
-.menu-roles-note { font-size: 12px; font-weight: 700; color: var(--brown); }
-.menu-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-.menu-chip { font-size: 12px; font-weight: 700; line-height: 1.2; padding: 3px 7px; border: 2px solid var(--brown); background: var(--cream); color: var(--brown); }
 .menu-sdgs { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .menu-sdg { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--brown); }
 .menu-sdg i { display: block; width: 12px; height: 12px; }

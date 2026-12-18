@@ -12,7 +12,6 @@ interface StoryCard {
 }
 
 const SDG_COLORS: Record<number, string> = { 2: '#DDA63A', 4: '#C5192D', 8: '#A21942', 10: '#DD1367', 11: '#FD9D24', 12: '#BF8B2E', 13: '#3F7E44', 17: '#19486A' }
-const ROLES = ['小農', '經營者', '社員', '大學生', '上班族', '家長', '退休居民', '店家']
 
 /** 故事清單：做好新故事，就把 ready 設為 true，並在 App.tsx 指到它的入口。 */
 const STORIES: StoryCard[] = [
@@ -46,16 +45,6 @@ export default function StoryMenu({ onPlay, onBack }: { onPlay: (id: string) => 
           <span className={'menu-pill' + (ready ? '' : ' off')}>{ready ? '可以玩' : '設計中'}</span>
         </div>
         <span className="menu-line">{cur.line}</span>
-        {ready && (
-          <div className="menu-roles">
-            <span className="menu-roles-note">8 種身分，抽到誰就從誰開始</span>
-            <div className="menu-chips">
-              {ROLES.map((r) => (
-                <span key={r} className="menu-chip">{r}</span>
-              ))}
-            </div>
-          </div>
-        )}
         <div className="menu-sdgs">
           {cur.sdg.map((n) => (
             <span key={n} className="menu-sdg">
