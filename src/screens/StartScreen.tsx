@@ -6,7 +6,7 @@ export default function StartScreen({ onStart, onLife, onClassic }: { onStart: (
   const farmer = roles[0]
   return (
     <div className="screen center">
-      <p className="eyebrow">合作社社區互動小遊戲</p>
+      <p className="eyebrow">合作社小遊戲</p>
       <h1 className="title">合作社的一天</h1>
       <Scene tall>
         <PixelCharacter look={farmer.look} size={96} />
