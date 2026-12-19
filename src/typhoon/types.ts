@@ -121,6 +121,6 @@ export interface TyphoonResult {
   reactions: { who: string; text: string }[]
   exp: number
   agree: number
-  /** 4 位有票者最後的態度（-2..2）、他們的顧慮，以及玩家最後一次對他們說的話 */
-  voters: { id: string; name: string; stance: number; concern: string; said?: string }[]
+  /** 4 位有票者最後的態度（-2..2） */
+  voters: { id: string; name: string; stance: number }[]
 }

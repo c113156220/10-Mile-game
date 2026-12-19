@@ -482,15 +482,6 @@ button.st-buy, button.st-link { font: inherit; cursor: pointer; }
 .rp-sdgs { display: flex; flex-wrap: wrap; gap: 4px 12px; border-top: 2px dashed #cdbd9f; padding-top: 10px; }
 .rp-sdg { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; }
 .rp-sdg i, .rp-share-sdg i { display: inline-block; width: 12px; height: 12px; }
-.rp-retry { display: flex; flex-direction: column; gap: 8px; }
-.rp-title { font-size: 20px; font-weight: 900; color: var(--forest); }
-.rp-sub { margin: 0; font-size: 13px; line-height: 1.6; }
-.rp-retry-item { border: 2px solid var(--brown); background: var(--cream); padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; }
-.rp-retry-head { display: flex; align-items: center; gap: 8px; }
-.rp-retry-head .rp-chip { margin-left: auto; }
-.rp-quote { margin: 0; font-size: 14px; line-height: 1.55; }
-.rp-tag { display: inline-block; margin-right: 6px; font-size: 11px; font-weight: 700; padding: 0 6px; background: #e8dcc0; color: #7a5a2a; }
-.rp-tag.you { background: var(--forest); color: #fffdf5; }
 .rp-sharewrap { display: flex; flex-direction: column; gap: 6px; color: var(--brown); }
 .rp-share { aspect-ratio: 4 / 5; background: var(--forest); border: 4px solid var(--brown); box-shadow: 4px 4px 0 var(--brown); color: #fffdf5; padding: 12px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .rp-share-top { width: 100%; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }

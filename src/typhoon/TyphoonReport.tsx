@@ -57,11 +57,6 @@ export default function TyphoonReport({
   const first = firstSentence(result.outcome.story)
   const more = result.outcome.story.length > first.length
   const carry = result.outcome.id === 'carry'
-  // 還沒被說服的人裡，挑最接近點頭的 1～2 位
-  const retry = result.voters
-    .filter((v) => v.stance < 1)
-    .sort((a, b) => b.stance - a.stance)
-    .slice(0, 2)
   return (
     <div className="screen rp">
       <div className="topbar">
@@ -109,38 +104,6 @@ export default function TyphoonReport({
           <SdgBadges sdg={result.sdg} />
         </div>
       </section>
-
-      {retry.length > 0 ? (
-        <section className="panel rp-retry">
-          <div className="rp-title">如果當時換個說法……</div>
-          <p className="rp-sub">這{retry.length === 1 ? '位' : '幾位'}還沒被你說服。直接回應他們在意的事，通常最有效。</p>
-          {retry.map((v) => {
-            const st = stanceOf(v.stance)
-            return (
-              <div key={v.id} className="rp-retry-item">
-                <div className="rp-retry-head">
-                  <Face id={v.id} size={32} />
-                  <b>{v.name}</b>
-                  <span className={`rp-chip ${st.c}`}>{st.t}</span>
-                </div>
-                <p className="rp-quote">
-                  <span className="rp-tag">他說</span>「{v.concern}」
-                </p>
-                <p className="rp-quote">
-                  <span className="rp-tag you">你說</span>
-                  {v.said ? `「${v.said}」` : '你沒有對他開口。'}
-                </p>
-              </div>
-            )
-          })}
-          <p className="rp-sub">換個說法再試一次，他可能會點頭。</p>
-        </section>
-      ) : (
-        <section className="panel rp-retry">
-          <div className="rp-title">四位都站在你這邊</div>
-          <p className="rp-sub">換個身分再來一次，聽聽別人的難處。</p>
-        </section>
-      )}
 
       <section className="rp-sharewrap">
         <div className="rp-h">想分享？截圖這張卡</div>
