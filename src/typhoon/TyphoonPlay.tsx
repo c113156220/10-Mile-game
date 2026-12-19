@@ -98,6 +98,8 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
   const [speaker, setSpeaker] = useState<string | undefined>()
   const [outcome, setOutcome] = useState<OutcomeDef | null>(null)
   const log = useRef<{ who: string; text: string }[]>([])
+  /** 玩家最後一次對每位有票者說的話（結果頁的「換個說法」用） */
+  const said = useRef<Record<string, string>>({})
   const best = useRef(0)
   const orders = useRef<Record<string, number[]>>({})
 
@@ -238,6 +240,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
     const o = cfg(voter).options[i]
     setStances((s) => ({ ...s, [voter]: clamp(s[voter] + o.delta) }))
     if (o.delta === 2) best.current += 1
+    said.current[voter] = o.text
     log.current.push({ who: PEOPLE[player].name, text: o.text }, { who: PEOPLE[voter].name, text: o.reply })
     setAddressed((a) => [...a, voter])
     setPulse(voter)
@@ -284,6 +287,13 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
       })),
       exp,
       agree,
+      voters: story.voters.map((v) => ({
+        id: v.id,
+        name: PEOPLE[v.id].name,
+        stance: stances[v.id],
+        concern: v.concern,
+        said: said.current[v.id],
+      })),
     })
   }
 

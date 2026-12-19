@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { SDG_COLORS } from './sdg'
 import StoryScene from './StoryScenes'
 
 interface StoryCard {
@@ -11,7 +12,6 @@ interface StoryCard {
   ready?: boolean
 }
 
-const SDG_COLORS: Record<number, string> = { 2: '#DDA63A', 4: '#C5192D', 8: '#A21942', 10: '#DD1367', 11: '#FD9D24', 12: '#BF8B2E', 13: '#3F7E44', 17: '#19486A' }
 
 /** 故事清單：做好新故事，就把 ready 設為 true，並在 App.tsx 指到它的入口。 */
 const STORIES: StoryCard[] = [
