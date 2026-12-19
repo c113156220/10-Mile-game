@@ -88,10 +88,6 @@ export default function TyphoonReport({
           </div>
           <SdgBadges sdg={result.sdg} />
           <div className="rp-foot">
-            <span>
-              說服經驗值 +{result.exp}・{lvl.name}
-              {nextLvl ? `（再 ${nextLvl.at - expTotal} 升級）` : ''}
-            </span>
             <span className="rp-invite">
               你也來試試：合作社的一天
               <small>{shareUrl()}</small>
@@ -115,6 +111,14 @@ export default function TyphoonReport({
             <strong>{r.who}</strong>：「{r.text}」
           </p>
         ))}
+      </details>
+
+      <details className="rp-more">
+        <summary>說服經驗值</summary>
+        <p className="chat">
+          這局 +{result.exp}，累計 {expTotal}，目前是「{lvl.name}」。
+          {nextLvl ? `再 ${nextLvl.at - expTotal} 點升為「${nextLvl.name}」。` : '已經是最高等級。'}
+        </p>
       </details>
 
       <button type="button" className="btn btn-primary" onClick={onAgain}>
