@@ -1,6 +1,6 @@
 import PixelCharacter from '../components/PixelCharacter'
 import { M_KEYS, M_LABELS } from '../data/shared'
-import { LEVELS, levelOf } from '../life/exp'
+import { LEVELS, levelOf } from './exp'
 import { PEOPLE, groupOf } from './data'
 import { SDG_COLORS } from './sdg'
 import { Face } from './Stage'
