@@ -123,7 +123,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
   const [outcome, setOutcome] = useState<OutcomeDef | null>(null)
   const [endCard, setEndCard] = useState(false)
   const [typedAll, setTypedAll] = useState(false)
-  const log = useRef<{ who: string; text: string }[]>([])
+  const log = useRef<{ id: string; who: string; text: string }[]>([])
   const best = useRef(0)
   const orders = useRef<Record<string, number[]>>({})
 
@@ -264,7 +264,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
     const o = cfg(voter).options[i]
     setStances((s) => ({ ...s, [voter]: clamp(s[voter] + o.delta) }))
     if (o.delta === 2) best.current += 1
-    log.current.push({ who: PEOPLE[player].name, text: o.text }, { who: PEOPLE[voter].name, text: o.reply })
+    log.current.push({ id: player, who: PEOPLE[player].name, text: o.text }, { id: voter, who: PEOPLE[voter].name, text: o.reply })
     setAddressed((a) => [...a, voter])
     setPulse(voter)
     setSpeaker(voter)
@@ -274,7 +274,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
 
   const callAlly = (voter: VoterId) => {
     setStances((s) => ({ ...s, [voter]: clamp(s[voter] + 1) }))
-    log.current.push({ who: PEOPLE[story.ally.id].name, text: story.ally.line })
+    log.current.push({ id: story.ally.id, who: PEOPLE[story.ally.id].name, text: story.ally.line })
     setPulse(voter)
     setSpeaker(story.ally.id)
     setCurMood('normal')
@@ -309,6 +309,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
       state: outcome.state,
       log: log.current,
       reactions: story.voters.map((v) => ({
+        id: v.id,
         who: PEOPLE[v.id].name,
         text: story.reactions[v.id][stances[v.id] >= 1 ? 0 : 1],
       })),

@@ -13,6 +13,19 @@ const stanceOf = (n: number) => (n >= 2 ? { t: '支持', c: 'yes' } : n === 1 ? 
 
 const shareUrl = () => `${window.location.host}${window.location.pathname}`.replace(/index\.html$/, '')
 
+/** 聊天泡泡：你說的話靠右，別人靠左。 */
+function Bubble({ id, who, text, mine }: { id: string; who: string; text: string; mine: boolean }) {
+  return (
+    <div className={`st-msg${mine ? ' mine' : ''}`}>
+      {!mine && <Face id={id} />}
+      <div className="st-msg-main">
+        {!mine && <span className="st-msg-name">{who}</span>}
+        <div className="st-bubbletext">{text}</div>
+      </div>
+    </div>
+  )
+}
+
 function SdgBadges({ sdg }: { sdg: TyphoonResult['sdg'] }) {
   return (
     <div className="rp-sdgs">
@@ -41,7 +54,8 @@ export default function TyphoonReport({
 }) {
   const lvl = levelOf(expTotal)
   const nextLvl = LEVELS.find((l) => l.at > expTotal)
-  const player = PEOPLE[groupOf(result.group).person]
+  const playerId = groupOf(result.group).person
+  const player = PEOPLE[playerId]
   return (
     <div className="screen rp">
       <div className="topbar">
@@ -100,17 +114,17 @@ export default function TyphoonReport({
       <details className="rp-more">
         <summary>聊聊現場怎麼發生的</summary>
         {result.log.length === 0 && <p className="chat">這次你沒有開口說服任何人。</p>}
-        {result.log.map((l, i) => (
-          <p key={i} className="chat">
-            <strong>{l.who}</strong>：{l.text}
-          </p>
-        ))}
+        <div className="st-chat rp-log">
+          {result.log.map((l, i) => (
+            <Bubble key={i} id={l.id} who={l.who} text={l.text} mine={l.id === playerId} />
+          ))}
+        </div>
         <div className="rp-sep">大家最後的反應</div>
-        {result.reactions.map((r) => (
-          <p key={r.who} className="chat">
-            <strong>{r.who}</strong>：「{r.text}」
-          </p>
-        ))}
+        <div className="st-chat rp-log">
+          {result.reactions.map((r) => (
+            <Bubble key={r.id} id={r.id} who={r.who} text={r.text} mine={false} />
+          ))}
+        </div>
       </details>
 
       <details className="rp-more">

@@ -117,8 +117,8 @@ export interface TyphoonResult {
   sdg: Sdg[]
   outcome: OutcomeDef
   state: MState
-  log: { who: string; text: string }[]
-  reactions: { who: string; text: string }[]
+  log: { id: string; who: string; text: string }[]
+  reactions: { id: string; who: string; text: string }[]
   exp: number
   agree: number
   /** 4 位有票者最後的態度（-2..2） */

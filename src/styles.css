@@ -516,3 +516,5 @@ button.st-buy, button.st-link { font: inherit; cursor: pointer; }
 .rp-sep { margin-top: 10px; padding-top: 8px; border-top: 2px dashed #cdbd9f; font-size: 13px; font-weight: 700; color: var(--forest); }
 
 .st-title.closing span:first-child { font-size: 30px; }
+.rp-log { padding: 6px 0; }
+.rp-log .st-msg { animation: none; }
