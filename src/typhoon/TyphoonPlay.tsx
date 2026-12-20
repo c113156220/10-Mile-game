@@ -451,7 +451,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
                 .map((v) => (
                   <button key={v} type="button" className="option" onClick={() => { setSpeaker(v); setCurMood(concernMood(v)); setPhase({ t: 'concern', voter: v }) }}>
                     <span className="option-id">談</span>
-                    <span className="option-text">跟 {PEOPLE[v].name} 談</span>
+                    <span className="option-text">跟 {labelOf(v)} 談</span>
                   </button>
                 ))}
               {!allyUsed && (
@@ -471,7 +471,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
               {voterIds.map((v) => (
                 <button key={v} type="button" className="option" onClick={() => callAlly(v)}>
                   <span className="option-id">→</span>
-                  <span className="option-text">{PEOPLE[v].name}</span>
+                  <span className="option-text">{labelOf(v)}</span>
                 </button>
               ))}
             </div>
