@@ -28,7 +28,7 @@ export interface Group {
   playable: boolean
 }
 
-export type Bg = 'night' | 'field' | 'phone' | 'talk' | 'cafe' | 'door' | 'room'
+export type Bg = 'night' | 'field' | 'phone' | 'talk' | 'cafe' | 'room' | 'endCarry' | 'endStudy' | 'endAlone'
 
 /** 能被說服的有票者：每條故事自己指定 4 位（人物 id） */
 export type VoterId = string

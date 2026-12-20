@@ -52,6 +52,30 @@ type Phase =
   | { t: 'ally'; voter: VoterId }
   | { t: 'end' }
 
+const CLOSING = ['故事到這裡', '這是一個小城、一間合作社，和幾位鄰居的故事。', '但你的答案，還沒有結束。']
+
+/** 結局文字逐字出現；點一下直接顯示全部。 */
+function Typewriter({ text, onDone }: { text: string; onDone: () => void }) {
+  const [n, setN] = useState(0)
+  const chars = Array.from(text)
+  const done = n >= chars.length
+  useEffect(() => {
+    if (done) {
+      onDone()
+      return
+    }
+    const t = setTimeout(() => setN((v) => v + 1), 45)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [n, done])
+  return (
+    <p className="ending-story ending-type" onClick={() => setN(chars.length)}>
+      {chars.slice(0, n).join('')}
+      <span className="ghost">{chars.slice(n).join('')}</span>
+    </p>
+  )
+}
+
 export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFinish: (r: TyphoonResult) => void }) {
   const story = STORIES[group]
   const player = groupOf(story.group).person
@@ -97,6 +121,8 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
   const [pulse, setPulse] = useState<string | undefined>()
   const [speaker, setSpeaker] = useState<string | undefined>()
   const [outcome, setOutcome] = useState<OutcomeDef | null>(null)
+  const [endCard, setEndCard] = useState(false)
+  const [typedAll, setTypedAll] = useState(false)
   const log = useRef<{ who: string; text: string }[]>([])
   const best = useRef(0)
   const orders = useRef<Record<string, number[]>>({})
@@ -261,7 +287,11 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
     const id: OutcomeDef['id'] = agree >= 3 ? 'carry' : agree === 2 ? 'study' : 'alone'
     const o = story.outcomes[id]
     setOutcome(o)
-    setBg('door')
+    const agreeing = story.voters.filter((v) => stances[v.id] >= 1).map((v) => v.id as string)
+    // 結局畫面：有人接手＝全員到場；再研議＝只剩點頭的人；沒談成＝只剩你和盟友
+    const keep = id === 'carry' ? cast : cast.filter((c) => c === player || c === story.ally.id || agreeing.includes(c))
+    setCast(keep)
+    setBg(id === 'carry' ? 'endCarry' : id === 'study' ? 'endStudy' : 'endAlone')
     setSpeaker(undefined)
     setPulse(undefined)
     setPhase({ t: 'end' })
@@ -293,13 +323,16 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
   }
 
   const voterIds = story.voters.map((v) => v.id)
-  const stanceMap = persuading ? (stances as Record<string, number>) : undefined
-  const viewCast = bg === 'door' ? [] : cast
+  const stanceMap = persuading && !outcome ? (stances as Record<string, number>) : undefined
+  const viewCast = cast
 
   // 每個人的表情：說話的人用台詞的情緒，有票者平常就把態度寫在臉上
   const moods: Record<string, Mood> = {}
+  const ended = outcome?.id
   viewCast.forEach((id) => {
-    if (id === speaker) moods[id] = curMood
+    if (ended) {
+      moods[id] = ended === 'carry' ? 'happy' : ended === 'study' ? (id === player ? 'normal' : 'happy') : id === player ? 'sad' : 'normal'
+    } else if (id === speaker) moods[id] = curMood
     else if (persuading && stances[id as VoterId] !== undefined) moods[id] = stanceMood(stances[id as VoterId])
   })
   const inTalk = bg === 'talk' && viewCast.length > 0
@@ -317,7 +350,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
               ? story.ally.line
               : undefined
         : undefined
-  const castProps = { cast: viewCast, speaker, player, stances: stanceMap, moods, pulse }
+  const castProps = { cast: viewCast, speaker, player, stances: stanceMap, moods, pulse, allEmote: ended === 'carry' }
 
   /** 購買頁上的按鈕對應到 tap 節點裡同名的項目 */
   const shopTap = (label: string) => {
@@ -334,6 +367,16 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
 
   return (
     <StageFrame>
+      {endCard && (
+        <button type="button" className="st-title closing" onClick={report}>
+          {CLOSING.map((t, i) => (
+            <span key={t} style={{ animationDelay: `${0.4 + i * 1.3}s` }}>
+              {t}
+            </span>
+          ))}
+          <small style={{ animationDelay: `${0.4 + CLOSING.length * 1.3}s` }}>點一下，看影響報告</small>
+        </button>
+      )}
       {title && (
         <button type="button" className="st-title" onClick={closeTitle}>
           {title.map((t, i) => (
@@ -468,11 +511,13 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
           <div className="st-pick">
             <div className="panel result">
               <div className="ending-title">{outcome.title}</div>
-              <p className="ending-story">{outcome.story}</p>
+              <Typewriter key={outcome.id} text={outcome.story} onDone={() => setTypedAll(true)} />
             </div>
-            <button type="button" className="btn btn-primary" onClick={report}>
-              看影響報告
-            </button>
+            {typedAll && (
+              <button type="button" className="btn btn-primary" onClick={() => setEndCard(true)}>
+                繼續
+              </button>
+            )}
           </div>
         )}
       </div>

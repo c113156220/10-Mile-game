@@ -188,11 +188,18 @@ export function StageBg({ bg, phone }: { bg: Bg; phone?: ReactNode }) {
           <div className="st-roomtable" />
         </>
       )}
-      {bg === 'door' && (
+      {(bg === 'endCarry' || bg === 'endStudy' || bg === 'endAlone') && (
         <>
           <div className="st-sun low" />
-          <div className="st-building" />
-          <div className="st-puddles" />
+          <div className="st-endhills" />
+          {bg === 'endCarry' && <div className="st-endstalks">{Array.from({ length: 8 }).map((_, i) => <i key={i} className={`stalk s${i}`} />)}</div>}
+          {bg === 'endStudy' && <div className="st-endlamp" />}
+          {bg !== 'endCarry' && (
+            <div className="st-silhs">
+              {Array.from({ length: bg === 'endStudy' ? 3 : 5 }).map((_, i) => <i key={i} />)}
+            </div>
+          )}
+          <div className="st-endground" />
         </>
       )}
     </div>
@@ -250,13 +257,15 @@ interface CastProps {
   moods: Record<string, Mood>
   /** 剛被影響的人：播放一次動作 */
   pulse?: string
+  /** 每個人頭上都冒情緒（結局用） */
+  allEmote?: boolean
 }
 
 /** 一排站著（田邊、咖啡館等） */
-export function CastRow({ cast, speaker, player, stances, moods, pulse }: CastProps) {
+export function CastRow({ cast, speaker, player, stances, moods, pulse, allEmote }: CastProps) {
   const size = cast.length >= 5 ? 52 : 72
   return (
-    <div className="st-cast">
+    <div className={`st-cast${allEmote ? ' all-emote' : ''}`}>
       {cast.map((id) => (
         <Person
           key={id}
@@ -266,7 +275,7 @@ export function CastRow({ cast, speaker, player, stances, moods, pulse }: CastPr
           player={player}
           stance={stances?.[id]}
           mood={moods[id] ?? 'normal'}
-          emote={id === speaker || id === pulse}
+          emote={!!allEmote || id === speaker || id === pulse}
           pulse={id === pulse}
         />
       ))}
