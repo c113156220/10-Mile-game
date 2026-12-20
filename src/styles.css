@@ -518,3 +518,20 @@ button.st-buy, button.st-link { font: inherit; cursor: pointer; }
 .st-title.closing span:first-child { font-size: 30px; }
 .rp-log { padding: 6px 0; }
 .rp-log .st-msg { animation: none; }
+
+/* 場景道具與特寫（方塊畫出來的） */
+.art { position: absolute; inset: 0; container-type: inline-size; overflow: hidden; image-rendering: pixelated; }
+.art-scene { z-index: 1; pointer-events: none; }
+.art-pic { z-index: 6; animation: art-in 0.25s steps(3) both; }
+@keyframes art-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+.art-s { position: absolute; box-sizing: border-box; white-space: pre-line; line-height: 1.35; padding: 0.6cqw 1.2cqw; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; }
+.art-s:not([style*="background"]) { justify-content: flex-start; align-items: flex-start; text-align: left; padding: 0; overflow: visible; white-space: pre-line; }
+.art-tag { position: absolute; top: 8px; left: 8px; z-index: 2; background: #3b2f25; color: #fff; font-size: 12px; padding: 1px 8px; }
+.art-p { position: absolute; }
+.art-head { position: absolute; left: 14%; top: 0; width: 72%; height: 36%; background: #f2c9a0; border: 2px solid #3b2f25; box-sizing: border-box; }
+.art-body { position: absolute; left: 0; top: 38%; width: 100%; height: 58%; border: 2px solid #3b2f25; box-sizing: border-box; }
+.art-mouth { position: absolute; left: 38%; top: 24%; width: 24%; height: 3%; background: #3b2f25; }
+.art-mouth.sad { top: 26%; height: 4%; width: 20%; left: 40%; }
+@media (prefers-reduced-motion: reduce) { .art-pic { animation: none; } }
+.art-head::before, .art-head::after { content: ''; position: absolute; top: 40%; width: 14%; height: 12%; background: #3b2f25; }
+.art-head::before { left: 24%; } .art-head::after { right: 24%; }

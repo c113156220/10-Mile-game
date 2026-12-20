@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTypewriter } from '../components/useTypewriter'
 import type { Mood } from '../types'
 import { PEOPLE, STORIES, TRUNK, groupOf, labelOf, talkOpening } from './data'
+import { ArtView } from './ArtView'
 import { CastRow, ChatView, Closeup, Hotspot, PhoneFrame, Reaction, RingCast, ShopView, StageBg, StageFrame } from './Stage'
 import type { Bg, ChatMsg, GroupId, Node, OutcomeDef, TyphoonResult, VoterId } from './types'
 
@@ -121,6 +122,8 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
   const [pulse, setPulse] = useState<string | undefined>()
   const [speaker, setSpeaker] = useState<string | undefined>()
   const [outcome, setOutcome] = useState<OutcomeDef | null>(null)
+  const [scene, setScene] = useState<string | undefined>()
+  const [pic, setPic] = useState<string | null>(null)
   const [endCard, setEndCard] = useState(false)
   const [typedAll, setTypedAll] = useState(false)
   const log = useRef<{ id: string; who: string; text: string }[]>([])
@@ -135,11 +138,17 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
       rest = next
       if (n.k === 'bg') {
         setBg(n.bg)
+        setScene(n.scene)
+        setPic(null)
         setCast(n.cast ?? [])
         setPhoneTitle(n.phoneTitle)
         setView(n.view)
         setToast(n.toast)
         setChat(null)
+        continue
+      }
+      if (n.k === 'pic') {
+        setPic(n.id)
         continue
       }
       if (n.k === 'toast') {
@@ -148,11 +157,13 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
       }
       queue.current = rest
       if (n.k === 'title') {
+        setPic(null)
         setLine(null)
         setTitle(n.lines)
         return
       }
       if (n.k === 'chat') {
+        setPic(null)
         setLine(null)
         setSpeaker(undefined)
         setBg('phone')
@@ -170,6 +181,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
       }
       setLine(null)
       setSpeaker(undefined)
+      setPic(null)
       if (n.k === 'pick') {
         setPick(n)
         return
@@ -389,7 +401,8 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
         </button>
       )}
       <div className="st-view">
-        <StageBg bg={bg} phone={phoneNode} />
+        <StageBg bg={bg} phone={phoneNode} scene={scene} />
+        {pic && <ArtView key={pic} id={pic} />}
         {viewCast.length > 0 && (inTalk ? <RingCast {...castProps} mini={closeup} /> : <CastRow {...castProps} />)}
         {closeup && speaker && <Closeup id={speaker} mood={curMood} />}
         {inTalk && speaker && spoken && !outcome && (

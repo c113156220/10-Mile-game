@@ -3,6 +3,7 @@ import Emote from '../components/Emote'
 import PixelCharacter from '../components/PixelCharacter'
 import type { Mood } from '../types'
 import { PEOPLE, labelOf } from './data'
+import { ArtView } from './ArtView'
 import type { Bg, ChatMsg } from './types'
 
 /** 群組訊息的頭像：只畫臉，跟著表情變。 */
@@ -138,7 +139,7 @@ export function Reaction({ text, cast, speaker, player, stances }: { text: strin
 }
 
 /** 全螢幕場景的背景：純 CSS，不用圖檔。 */
-export function StageBg({ bg, phone }: { bg: Bg; phone?: ReactNode }) {
+export function StageBg({ bg, phone, scene }: { bg: Bg; phone?: ReactNode; scene?: string }) {
   return (
     <div className={`st-bg st-${bg}`} aria-hidden={bg === 'phone' ? undefined : true}>
       {bg === 'night' && (
@@ -181,13 +182,14 @@ export function StageBg({ bg, phone }: { bg: Bg; phone?: ReactNode }) {
           <div className="st-counter" />
         </>
       )}
-      {bg === 'room' && (
+      {bg === 'room' && !scene && (
         <>
           <div className="st-roomwin"><span /><span /></div>
           <div className="st-roomboard" />
           <div className="st-roomtable" />
         </>
       )}
+      {scene && <ArtView id={scene} scene />}
       {(bg === 'endCarry' || bg === 'endStudy' || bg === 'endAlone') && (
         <>
           <div className="st-sun low" />
