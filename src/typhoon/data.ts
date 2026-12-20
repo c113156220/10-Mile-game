@@ -59,7 +59,6 @@ const SDG_NAMES: Record<number, string> = {
 }
 const SDG = (...ns: number[]): Sdg[] => ns.map((n) => ({ n, name: SDG_NAMES[n] }))
 
-const PIC = (id: string | null): Node => ({ k: 'pic', id })
 const S = (text: string): Node => ({ k: 'say', text })
 const W = (who: string, text: string, mood?: Mood): Node => ({ k: 'say', who, text, mood })
 
@@ -96,7 +95,7 @@ export const TRUNK: Node[] = [
   { k: 'bg', bg: 'night', cast: [] },
   S('颱風在深夜登陸。風從窗縫鑽進來，像哨子一樣，雨打在鐵皮屋頂上，一陣緊過一陣。'),
   S('遠處的路燈閃了兩下，熄了。'),
-  { k: 'bg', bg: 'field', cast: ['farmer'], scene: 'fieldWreck' },
+  { k: 'bg', bg: 'field', cast: ['farmer'] },
   S('天亮了，雲散得很快，天空藍得有些刺眼。'),
   W('farmer', '……', 'worried'),
   S('小農踩著泥濘走到田邊，腳步越來越慢。稻穗一整片被壓彎，有的已經泡進水裡。'),
@@ -104,8 +103,8 @@ export const TRUNK: Node[] = [
     k: 'tap',
     prompt: '點點看田裡的東西',
     items: [
-      { label: '稻穗', x: 26, y: 70, then: [PIC('rice'), S('米粒還青著。被泥水泡過的稻穗，有一半以上沒辦法收了。')] },
-      { label: '棚架', x: 72, y: 46, then: [PIC('shed'), S('棚架斷了兩根柱子，修繕費又要多一筆。')] },
+      { label: '稻穗', x: 28, y: 74, then: [S('米粒還青著。被泥水泡過的稻穗，有一半以上沒辦法收了。')] },
+      { label: '棚架', x: 72, y: 58, then: [S('棚架斷了兩根柱子，修繕費又要多一筆。')] },
     ],
   },
   W('farmer', '這批……只剩一半了。', 'sad'),
@@ -147,18 +146,18 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
     sdg: SDG(2, 13),
     table: ['farmer', 'manager', 'abin', 'laolin', 'xiaowen', 'xiaoyu', 'cafe', 'zhoubo'],
     nodes: [
-      { k: 'bg', bg: 'field', cast: ['farmer'], scene: 'fieldBundle' },
+      { k: 'bg', bg: 'field', cast: ['farmer'] },
       S('中午，田裡的水退了一些。小農把還站得住的稻子一束一束綁起來，手掌磨出了泡。'),
       {
         k: 'tap',
         prompt: '點點看田裡的東西',
         items: [
-          { label: '稻束', x: 20, y: 64, then: [PIC('bundle'), S('能收的只剩不到一半。')] },
+          { label: '稻束', x: 28, y: 74, then: [S('能收的只剩不到一半。')] },
           {
             label: '手機',
-            x: 73,
-            y: 54,
-            then: [PIC('orders'), S('預購訂單一直跳，一夜之間多了八十幾張。'), W('farmer', '訂單這麼多……可是我一個人，收不完。', 'worried')],
+            x: 72,
+            y: 58,
+            then: [S('預購訂單一直跳，一夜之間多了八十幾張。'), W('farmer', '訂單這麼多……可是我一個人，收不完。', 'worried')],
           },
         ],
       },
@@ -183,12 +182,12 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
           },
           {
             text: '先打給經營者。',
-            then: [PIC('callManager'), S('電話響了三聲，經營者接起來：「你先說，缺什麼？」')],
+            then: [S('電話響了三聲，經營者接起來：「你先說，缺什麼？」')],
             stance: { manager: 1 },
           },
           {
             text: '再撐一下，自己先割。',
-            then: [PIC('dusk'), S('他一直割到傍晚，腰直不起來。')],
+            then: [S('他一直割到傍晚，腰直不起來。')],
           },
         ],
       },
@@ -276,14 +275,14 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
     sdg: SDG(8, 12),
     table: ['manager', 'xiaowen', 'abin', 'laolin', 'xiaokai', 'farmer', 'xiaoyu', 'cafe'],
     nodes: [
-      { k: 'bg', bg: 'room', cast: ['manager'], scene: 'office' },
+      { k: 'bg', bg: 'room', cast: ['manager'] },
       S('辦公室裡，訂單提示音停不下來。他想起那晚在群組裡打了「好，今天就發」，沒想到會是這個數字。'),
       {
         k: 'tap',
         prompt: '點點看辦公室裡的東西',
         items: [
-          { label: '螢幕', x: 25, y: 46, then: [PIC('screenOrders'), S('預購單一夜多了三倍，連備註欄都擠滿了。')] },
-          { label: '冷藏櫃', x: 77, y: 50, then: [PIC('fridge'), S('冷藏櫃的位子，已經滿了一半。')] },
+          { label: '螢幕', x: 28, y: 56, then: [S('預購單一夜多了三倍，連備註欄都擠滿了。')] },
+          { label: '冷藏櫃', x: 72, y: 56, then: [S('冷藏櫃的位子，已經滿了一半。')] },
         ],
       },
       W('manager', '歡迎大家，可是我只有兩雙手。', 'worried'),
@@ -293,17 +292,17 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
         opts: [
           {
             text: '先把訂單出貨。',
-            then: [PIC('printOrders'), S('他把訂單一張張印出來，先排好出貨順序。')],
+            then: [S('他把訂單一張張印出來，先排好出貨順序。')],
             stance: { abin: 1 },
           },
           {
             text: '先回小農的電話。',
-            then: [PIC('callFarmer'), S('電話響了兩聲，小農的聲音很啞：「我這邊也快撐不住了。」他聽完，才回頭看那一疊訂單。')],
+            then: [S('電話響了兩聲，小農的聲音很啞：「我這邊也快撐不住了。」他聽完，才回頭看那一疊訂單。')],
             stance: { xiaowen: 1 },
           },
           {
             text: '先喘口氣。',
-            then: [PIC('tea'), S('他喝了一口冷掉的茶，閉眼三十秒，睜開眼，訂單還是三倍。')],
+            then: [S('他喝了一口冷掉的茶，閉眼三十秒，睜開眼，訂單還是三倍。')],
           },
         ],
       },
@@ -390,7 +389,7 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
     sdg: SDG(11, 17),
     table: ['xiaowen', 'manager', 'abin', 'laolin', 'xiaokai', 'xiaoyu', 'farmer', 'cafe'],
     nodes: [
-      { k: 'bg', bg: 'room', cast: ['xiaowen'], scene: 'desk' },
+      { k: 'bg', bg: 'room', cast: ['xiaowen'] },
       S('預購發出去的那晚，小雯盯著群組，有一則陌生人的留言。'),
       {
         k: 'tap',
@@ -398,14 +397,14 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
         items: [
           {
             label: '手機',
-            x: 23,
-            y: 52,
+            x: 28,
+            y: 56,
             then: [
               { k: 'chat', title: GROUP_CHAT, msgs: [{ who: 'amy', text: '請問……還不是社員的話，可以怎麼幫忙嗎？' }] },
-              { k: 'bg', bg: 'room', cast: ['xiaowen'], scene: 'desk' },
+              { k: 'bg', bg: 'room', cast: ['xiaowen'] },
             ],
           },
-          { label: '筆記本', x: 66, y: 54, then: [PIC('notebook'), S('她去年入社時寫的筆記，第一頁寫著：「從哪裡開始？」')] },
+          { label: '筆記本', x: 72, y: 56, then: [S('她去年入社時寫的筆記，第一頁寫著：「從哪裡開始？」')] },
         ],
       },
       W('xiaowen', '原來有人跟我當時一樣。', 'worried'),
@@ -443,7 +442,7 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
           },
           {
             text: '晚點再回。',
-            then: [PIC('night'), S('她把手機放下，翻了好幾次身。')],
+            then: [S('她把手機放下，翻了好幾次身。')],
           },
         ],
       },
@@ -549,7 +548,6 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
             y: 82,
             then: [
               { k: 'toast' },
-              PIC('joinSteps'),
               S('入社要先參加一場新手說明，再填入社表，就能成為社員。小宇看了一會兒，不太確定自己該從哪裡開始。'),
               W('xiaoyu', '我想幫忙，可是……要怎麼開始？', 'worried'),
             ],
@@ -562,7 +560,7 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
         opts: [
           {
             text: '先看入社說明，認識一下合作社。',
-            then: [PIC('coopIntro'), S('他點開說明，一頁一頁讀。原來合作社是這樣一群人一起做事的。')],
+            then: [S('他點開說明，一頁一頁讀。原來合作社是這樣一群人一起做事的。')],
             stance: { laolin: 1, abin: 1 },
           },
           {
@@ -581,7 +579,7 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
           },
           {
             text: '先放棄，把頁面關掉。',
-            then: [PIC('phoneOff'), S('他把頁面關掉，心裡有點空。')],
+            then: [S('他把頁面關掉，心裡有點空。')],
           },
         ],
       },
@@ -669,20 +667,20 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
     sdg: SDG(12, 17),
     table: ['cafe', 'manager', 'abin', 'laolin', 'xiaowen', 'xiaoyu', 'farmer', 'zhoubo'],
     nodes: [
-      { k: 'bg', bg: 'cafe', cast: ['cafe'], scene: 'cafeProps' },
+      { k: 'bg', bg: 'cafe', cast: ['cafe'] },
       S('拾光咖啡館的門口，窗邊的書櫃上有幾本書被潮氣泡軟了。店主一本一本攤開，用夾子夾在繩子上晾著。'),
       {
         k: 'tap',
         prompt: '點點看店裡的東西',
         items: [
-          { label: '書櫃', x: 22, y: 17, then: [PIC('bookRule'), S('櫃子上貼著店主自己訂的小規矩：看完的書，歡迎放回來給下一位。')] },
-          { label: '櫃檯', x: 74, y: 57, then: [PIC('counterCards'), S('櫃檯上擺著幾張小卡。客人大多是附近居民和學生，還沒有一位入社。')] },
+          { label: '書櫃', x: 24, y: 62, then: [S('櫃子上貼著店主自己訂的小規矩：看完的書，歡迎放回來給下一位。')] },
+          { label: '櫃檯', x: 74, y: 66, then: [S('櫃檯上擺著幾張小卡。客人大多是附近居民和學生，還沒有一位入社。')] },
         ],
       },
       { k: 'bg', bg: 'phone', cast: [], phoneTitle: '社區合作社', view: 'shop', toast: '這次預購由社員先下單' },
       S('店主想把新米擺在櫃檯，讓客人看看。可是點進去，畫面上寫著：「這次預購由社員先下單」。'),
       W('cafe', '我的客人，大多還不是社員啊……', 'worried'),
-      { k: 'bg', bg: 'cafe', cast: ['cafe'], scene: 'cafeProps' },
+      { k: 'bg', bg: 'cafe', cast: ['cafe'] },
       {
         k: 'pick',
         prompt: '店主要怎麼辦？',
@@ -708,11 +706,11 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
           },
           {
             text: '先把書晾好，到時候再說。',
-            then: [PIC('dryBooks'), S('他一邊晾書，一邊盤算著要怎麼說。到了週四，還是出門了。')],
+            then: [S('他一邊晾書，一邊盤算著要怎麼說。到了週四，還是出門了。')],
           },
         ],
       },
-      { k: 'bg', bg: 'cafe', cast: ['cafe'], scene: 'cafeProps' },
+      { k: 'bg', bg: 'cafe', cast: ['cafe'] },
       S('到了週四。'),
     ],
     speak: [
@@ -796,14 +794,14 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
     sdg: SDG(12, 17),
     table: ['xiaoxiang', 'manager', 'abin', 'laolin', 'xiaowen', 'farmer', 'xiaoyu', 'cafe'],
     nodes: [
-      { k: 'bg', bg: 'room', cast: ['xiaoxiang'], scene: 'breakroom' },
+      { k: 'bg', bg: 'room', cast: ['xiaoxiang'] },
       S('午休的茶水間，同事把手機遞過來：「這個新米是什麼？風災後好多人在買。」'),
       {
         k: 'tap',
         prompt: '點點看茶水間裡的東西',
         items: [
-          { label: '手機', x: 31, y: 52, then: [PIC('shopPhone'), S('同事傳來的預購連結。頁面上寫著：「風雨過後・新米預購，不設成團門檻。」')] },
-          { label: '公布欄', x: 25, y: 22, then: [PIC('noticeBoard'), S('福委會的公布欄：月底快閃市集，徵攤位，需要明確的數量與日期。')] },
+          { label: '手機', x: 28, y: 56, then: [S('同事傳來的預購連結。頁面上寫著：「風雨過後・新米預購，不設成團門檻。」')] },
+          { label: '公布欄', x: 72, y: 40, then: [S('福委會的公布欄：月底快閃市集，徵攤位，需要明確的數量與日期。')] },
         ],
       },
       W('xiaoxiang', '如果能把這批米帶進公司，大家也能幫上忙。', 'normal'),
@@ -813,7 +811,7 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
         opts: [
           {
             text: '先問福委會需要什麼。',
-            then: [PIC('welfareDesk'), S('他走到福委會的桌前問：「擺攤要先準備什麼？」對方說：「要有明確的數量和日期。」')],
+            then: [S('他走到福委會的桌前問：「擺攤要先準備什麼？」對方說：「要有明確的數量和日期。」')],
             stance: { laolin: 1 },
           },
           {
@@ -832,7 +830,7 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
           },
           {
             text: '算了，午休只有十五分鐘。',
-            then: [PIC('clockBell'), S('鈴聲響了，他回到座位，但把那張公告拍了下來。')],
+            then: [S('鈴聲響了，他回到座位，但把那張公告拍了下來。')],
           },
         ],
       },
@@ -920,14 +918,14 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
     sdg: SDG(4, 2),
     table: ['mama', 'manager', 'abin', 'laolin', 'xiaowen', 'farmer', 'xiaoyu', 'zhoubo'],
     nodes: [
-      { k: 'bg', bg: 'room', cast: ['mama'], scene: 'living' },
+      { k: 'bg', bg: 'room', cast: ['mama'] },
       S('放學後，孩子抱著書包問：「媽媽，稻子倒了，鳥會沒東西吃嗎？」'),
       {
         k: 'tap',
         prompt: '點點看家裡的東西',
         items: [
-          { label: '窗外', x: 75, y: 26, then: [PIC('skyWindow'), S('雲散了，天空藍得有點刺眼，可是田裡的水，聽說還沒退。')] },
-          { label: '孩子的畫', x: 18, y: 26, then: [PIC('kidDrawing'), S('一大片金黃稻田，旁邊歪歪扭扭寫著「我想去看」。')] },
+          { label: '窗外', x: 72, y: 34, then: [S('雲散了，天空藍得有點刺眼，可是田裡的水，聽說還沒退。')] },
+          { label: '孩子的畫', x: 28, y: 56, then: [S('一大片金黃稻田，旁邊歪歪扭扭寫著「我想去看」。')] },
         ],
       },
       W('mama', '孩子想去看田。可是……水還沒退，我也不放心。', 'worried'),
@@ -937,17 +935,17 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
         opts: [
           {
             text: '答應等水退再帶他去。',
-            then: [PIC('promiseKid'), S('孩子眼睛一亮：「真的嗎？」她點點頭。')],
+            then: [S('孩子眼睛一亮：「真的嗎？」她點點頭。')],
             stance: { abin: 1 },
           },
           {
             text: '先講一個稻子的故事。',
-            then: [PIC('riceStory'), S('她把米從哪裡來，一粒一粒講給孩子聽。孩子聽得很專心。')],
+            then: [S('她把米從哪裡來，一粒一粒講給孩子聽。孩子聽得很專心。')],
             stance: { xiaowen: 1 },
           },
           {
             text: '下次再說。',
-            then: [PIC('bagDrawing'), S('孩子低下頭，把畫收進書包。')],
+            then: [S('孩子低下頭，把畫收進書包。')],
           },
         ],
       },
@@ -1035,15 +1033,15 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
     sdg: SDG(10, 11),
     table: ['zhoubo', 'manager', 'abin', 'laolin', 'xiaowen', 'wang', 'xiaoyu', 'farmer'],
     nodes: [
-      { k: 'bg', bg: 'room', cast: ['zhoubo', 'wang'], scene: 'shopfront' },
+      { k: 'bg', bg: 'room', cast: ['zhoubo', 'wang'] },
       S('清晨散步，周伯看見王阿姨站在社區小店門口，對著手機皺眉。'),
       W('wang', '大家說這次預購很多人訂，我也想訂，可是……我不會。', 'worried'),
       {
         k: 'tap',
         prompt: '點點看門口的東西',
         items: [
-          { label: '手機', x: 30, y: 52, then: [PIC('loginPage'), S('螢幕停在登入頁，輸入欄還空著。')] },
-          { label: '現金', x: 70, y: 52, then: [PIC('cash'), S('王阿姨手裡的現金，被捏得皺皺的。')] },
+          { label: '手機', x: 30, y: 56, then: [S('螢幕停在登入頁，輸入欄還空著。')] },
+          { label: '現金', x: 70, y: 56, then: [S('王阿姨手裡的現金，被捏得皺皺的。')] },
         ],
       },
       S('周伯想起年輕時種過田，現在搬箱子也還行。'),
@@ -1053,17 +1051,17 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
         opts: [
           {
             text: '幫她下單。',
-            then: [PIC('orderDone'), S('他接過手機，幾下就按好了。王阿姨說謝謝，眼神卻有些落寞：「下次還是不會。」')],
+            then: [S('他接過手機，幾下就按好了。王阿姨說謝謝，眼神卻有些落寞：「下次還是不會。」')],
             stance: { xiaowen: 1 },
           },
           {
             text: '教她一步一步按。',
-            then: [PIC('stepsGuide'), S('他站在旁邊，一步一步說：「這裡點一下，這裡輸入。」王阿姨按得很慢，但按完了。')],
+            then: [S('他站在旁邊，一步一步說：「這裡點一下，這裡輸入。」王阿姨按得很慢，但按完了。')],
             stance: { abin: 1 },
           },
           {
             text: '說她自己學。',
-            then: [PIC('shakeHead'), S('王阿姨苦笑：「我老了，學不來。」')],
+            then: [S('王阿姨苦笑：「我老了，學不來。」')],
           },
         ],
       },

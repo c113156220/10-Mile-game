@@ -46,9 +46,7 @@ export interface ChatMsg {
 
 /** 劇本節點：旁白／對話、字卡、手機群組、互動點、點場景物件、說服戰 */
 export type Node =
-  | { k: 'bg'; bg: Bg; cast?: string[]; phoneTitle?: string; view?: 'shop'; toast?: string; scene?: string }
-  /** 特寫畫面：id 是 art.ts 裡的畫面；null 收起來。遇到下一個選項、互動點或換場景會自動收起 */
-  | { k: 'pic'; id: string | null }
+  | { k: 'bg'; bg: Bg; cast?: string[]; phoneTitle?: string; view?: 'shop'; toast?: string }
   | { k: 'title'; lines: string[] }
   | { k: 'chat'; title: string; msgs: ChatMsg[] }
   | { k: 'toast'; text?: string }
