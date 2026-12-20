@@ -3,6 +3,7 @@ import Emote from '../components/Emote'
 import PixelCharacter from '../components/PixelCharacter'
 import type { Mood } from '../types'
 import { PEOPLE, labelOf } from './data'
+import { Item } from './Items'
 import type { Bg, ChatMsg } from './types'
 
 /** 群組訊息的頭像：只畫臉，跟著表情變。 */
@@ -328,10 +329,10 @@ export function Closeup({ id, mood }: { id: string; mood: Mood }) {
   )
 }
 
-export function Hotspot({ label, x, y, onTap }: { label: string; x: number; y: number; onTap: () => void }) {
+export function Hotspot({ label, x, y, icon, onTap }: { label: string; x: number; y: number; icon?: string; onTap: () => void }) {
   return (
-    <button type="button" className="st-hot" style={{ left: `${x}%`, top: `${y}%` }} onClick={onTap}>
-      <span className="st-hot-dot" />
+    <button type="button" className={`st-hot${icon ? ' with-item' : ''}`} style={{ left: `${x}%`, top: `${y}%` }} onClick={onTap}>
+      <span className="st-hot-dot">{icon && <Item id={icon} />}</span>
       <span className="st-hot-label">{label}</span>
     </button>
   )

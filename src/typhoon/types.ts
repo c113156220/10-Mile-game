@@ -46,13 +46,13 @@ export interface ChatMsg {
 
 /** 劇本節點：旁白／對話、字卡、手機群組、互動點、點場景物件、說服戰 */
 export type Node =
-  | { k: 'bg'; bg: Bg; cast?: string[]; phoneTitle?: string; view?: 'shop'; toast?: string }
+  | { k: 'bg'; bg: Bg; cast?: string[]; phoneTitle?: string; view?: 'shop'; toast?: string; place?: string }
   | { k: 'title'; lines: string[] }
   | { k: 'chat'; title: string; msgs: ChatMsg[] }
   | { k: 'toast'; text?: string }
   | { k: 'say'; who?: string; text: string; mood?: Mood }
   | { k: 'pick'; prompt: string; opts: { text: string; then: Node[]; stance?: Stance }[] }
-  | { k: 'tap'; prompt: string; items: { label: string; x: number; y: number; then: Node[] }[] }
+  | { k: 'tap'; prompt: string; items: { label: string; x: number; y: number; icon?: string; then: Node[] }[] }
   | { k: 'persuade' }
 
 export interface PersuadeOption {

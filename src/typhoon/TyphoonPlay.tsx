@@ -96,6 +96,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
   )
 
   const [bg, setBg] = useState<Bg>('night')
+  const [place, setPlace] = useState<string | undefined>()
   const [phoneTitle, setPhoneTitle] = useState<string | undefined>()
   const [cast, setCast] = useState<string[]>([])
   const [line, setLine] = useState<Say | null>(null)
@@ -135,6 +136,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
       rest = next
       if (n.k === 'bg') {
         setBg(n.bg)
+        setPlace(n.place)
         setCast(n.cast ?? [])
         setPhoneTitle(n.phoneTitle)
         setView(n.view)
@@ -390,6 +392,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
       )}
       <div className="st-view">
         <StageBg bg={bg} phone={phoneNode} />
+        {place && !inTalk && <div className="st-place">{place}</div>}
         {viewCast.length > 0 && (inTalk ? <RingCast {...castProps} mini={closeup} /> : <CastRow {...castProps} />)}
         {closeup && speaker && <Closeup id={speaker} mood={curMood} />}
         {inTalk && speaker && spoken && !outcome && (
@@ -397,7 +400,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
         )}
         {tap &&
           view !== 'shop' &&
-          tap.left.map((it, i) => <Hotspot key={it.label} label={it.label} x={it.x} y={it.y} onTap={() => tapItem(i)} />)}
+          tap.left.map((it, i) => <Hotspot key={it.label} label={it.label} x={it.x} y={it.y} icon={it.icon} onTap={() => tapItem(i)} />)}
         {persuading && !outcome && (
           <div className="st-round">
             第 {Math.min(round + 1, ROUNDS)} / {ROUNDS} 輪
