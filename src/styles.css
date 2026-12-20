@@ -522,5 +522,7 @@ button.st-buy, button.st-link { font: inherit; cursor: pointer; }
 
 /* 場景裡的小物件與地點標籤 */
 .st-place { position: absolute; left: 10px; top: 10px; z-index: 4; font-size: 13px; font-weight: 700; padding: 3px 10px; background: rgba(40, 30, 24, 0.82); color: #fffdf5; letter-spacing: 1px; pointer-events: none; }
-.st-hot.with-item .st-hot-dot { width: 60px; height: 60px; border: 3px solid #fffdf5; background: rgba(40, 30, 24, 0.28); border-radius: 0; display: flex; align-items: center; justify-content: center; }
-.st-hot.with-item .st-item { width: 52px; height: 52px; }
+.st-hot.with-item, .st-hot.on-object { padding: 0; gap: 0; }
+.st-hot.with-item .st-hot-label, .st-hot.on-object .st-hot-label { position: absolute; top: 100%; margin-top: 4px; white-space: nowrap; }
+.st-hot.with-item .st-hot-dot, .st-hot.on-object .st-hot-dot { border: 2px dashed rgba(255, 253, 245, 0.95); background: transparent; border-radius: 4px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px rgba(40, 30, 24, 0.35); }
+.st-hot.with-item .st-item { filter: drop-shadow(0 3px 0 rgba(40, 30, 24, 0.3)); }

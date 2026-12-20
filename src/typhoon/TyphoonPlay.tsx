@@ -400,7 +400,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
         )}
         {tap &&
           view !== 'shop' &&
-          tap.left.map((it, i) => <Hotspot key={it.label} label={it.label} x={it.x} y={it.y} icon={it.icon} onTap={() => tapItem(i)} />)}
+          tap.left.map((it, i) => <Hotspot key={it.label} label={it.label} x={it.x} y={it.y} icon={it.icon} size={it.size} box={it.box} onTap={() => tapItem(i)} />)}
         {persuading && !outcome && (
           <div className="st-round">
             第 {Math.min(round + 1, ROUNDS)} / {ROUNDS} 輪

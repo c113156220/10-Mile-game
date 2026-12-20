@@ -52,7 +52,7 @@ export type Node =
   | { k: 'toast'; text?: string }
   | { k: 'say'; who?: string; text: string; mood?: Mood }
   | { k: 'pick'; prompt: string; opts: { text: string; then: Node[]; stance?: Stance }[] }
-  | { k: 'tap'; prompt: string; items: { label: string; x: number; y: number; icon?: string; then: Node[] }[] }
+  | { k: 'tap'; prompt: string; items: { label: string; x: number; y: number; icon?: string; size?: number; box?: [number, number]; then: Node[] }[] }
   | { k: 'persuade' }
 
 export interface PersuadeOption {

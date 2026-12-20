@@ -154,10 +154,7 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
         items: [
           { label: '稻束', icon: 'rice', x: 28, y: 74, then: [S('能收的只剩不到一半。')] },
           {
-            label: '手機', icon: 'phone',
-            x: 72,
-            y: 58,
-            then: [S('預購訂單一直跳，一夜之間多了八十幾張。'), W('farmer', '訂單這麼多……可是我一個人，收不完。', 'worried')],
+            label: '手機', icon: 'phone', x: 74, y: 76, then: [S('預購訂單一直跳，一夜之間多了八十幾張。'), W('farmer', '訂單這麼多……可是我一個人，收不完。', 'worried')],
           },
         ],
       },
@@ -281,8 +278,8 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
         k: 'tap',
         prompt: '點點看辦公室裡的東西',
         items: [
-          { label: '螢幕', icon: 'monitor', x: 28, y: 56, then: [S('預購單一夜多了三倍，連備註欄都擠滿了。')] },
-          { label: '冷藏櫃', icon: 'fridge', x: 72, y: 56, then: [S('冷藏櫃的位子，已經滿了一半。')] },
+          { label: '螢幕', icon: 'monitor', x: 30, y: 69, then: [S('預購單一夜多了三倍，連備註欄都擠滿了。')] },
+          { label: '冷藏櫃', icon: 'fridge', size: 72, x: 84, y: 66, then: [S('冷藏櫃的位子，已經滿了一半。')] },
         ],
       },
       W('manager', '歡迎大家，可是我只有兩雙手。', 'worried'),
@@ -396,15 +393,12 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
         prompt: '點點看桌上的東西',
         items: [
           {
-            label: '手機', icon: 'phone',
-            x: 28,
-            y: 56,
-            then: [
+            label: '手機', icon: 'phone', x: 30, y: 69, then: [
               { k: 'chat', title: GROUP_CHAT, msgs: [{ who: 'amy', text: '請問……還不是社員的話，可以怎麼幫忙嗎？' }] },
               { k: 'bg', bg: 'room', place: '夜晚・家裡', cast: ['xiaowen'] },
             ],
           },
-          { label: '筆記本', icon: 'notebook', x: 72, y: 56, then: [S('她去年入社時寫的筆記，第一頁寫著：「從哪裡開始？」')] },
+          { label: '筆記本', icon: 'notebook', x: 68, y: 69, then: [S('她去年入社時寫的筆記，第一頁寫著：「從哪裡開始？」')] },
         ],
       },
       W('xiaowen', '原來有人跟我當時一樣。', 'worried'),
@@ -673,8 +667,8 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
         k: 'tap',
         prompt: '點點看店裡的東西',
         items: [
-          { label: '書櫃', icon: 'books', x: 24, y: 62, then: [S('櫃子上貼著店主自己訂的小規矩：看完的書，歡迎放回來給下一位。')] },
-          { label: '櫃檯', icon: 'cards', x: 74, y: 66, then: [S('櫃檯上擺著幾張小卡。客人大多是附近居民和學生，還沒有一位入社。')] },
+          { label: '書櫃', box: [134, 300], x: 23, y: 34, then: [S('櫃子上貼著店主自己訂的小規矩：看完的書，歡迎放回來給下一位。')] },
+          { label: '櫃檯', icon: 'cards', x: 72, y: 74, then: [S('櫃檯上擺著幾張小卡。客人大多是附近居民和學生，還沒有一位入社。')] },
         ],
       },
       { k: 'bg', bg: 'phone', cast: [], phoneTitle: '社區合作社', view: 'shop', toast: '這次預購由社員先下單' },
@@ -800,8 +794,8 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
         k: 'tap',
         prompt: '點點看茶水間裡的東西',
         items: [
-          { label: '手機', icon: 'phone', x: 28, y: 56, then: [S('同事傳來的預購連結。頁面上寫著：「風雨過後・新米預購，不設成團門檻。」')] },
-          { label: '公布欄', icon: 'board', x: 72, y: 40, then: [S('福委會的公布欄：月底快閃市集，徵攤位，需要明確的數量與日期。')] },
+          { label: '手機', icon: 'phone', x: 26, y: 69, then: [S('同事傳來的預購連結。頁面上寫著：「風雨過後・新米預購，不設成團門檻。」')] },
+          { label: '公布欄', box: [82, 64], x: 80, y: 17, then: [S('福委會的公布欄：月底快閃市集，徵攤位，需要明確的數量與日期。')] },
         ],
       },
       W('xiaoxiang', '如果能把這批米帶進公司，大家也能幫上忙。', 'normal'),
@@ -924,8 +918,8 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
         k: 'tap',
         prompt: '點點看家裡的東西',
         items: [
-          { label: '窗外', icon: 'window', x: 72, y: 34, then: [S('雲散了，天空藍得有點刺眼，可是田裡的水，聽說還沒退。')] },
-          { label: '孩子的畫', icon: 'drawing', x: 28, y: 56, then: [S('一大片金黃稻田，旁邊歪歪扭扭寫著「我想去看」。')] },
+          { label: '窗外', box: [92, 96], x: 20, y: 15, then: [S('雲散了，天空藍得有點刺眼，可是田裡的水，聽說還沒退。')] },
+          { label: '孩子的畫', icon: 'drawing', size: 52, x: 52, y: 20, then: [S('一大片金黃稻田，旁邊歪歪扭扭寫著「我想去看」。')] },
         ],
       },
       W('mama', '孩子想去看田。可是……水還沒退，我也不放心。', 'worried'),
@@ -1040,8 +1034,8 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
         k: 'tap',
         prompt: '點點看門口的東西',
         items: [
-          { label: '手機', icon: 'phone', x: 30, y: 56, then: [S('螢幕停在登入頁，輸入欄還空著。')] },
-          { label: '現金', icon: 'cash', x: 70, y: 56, then: [S('王阿姨手裡的現金，被捏得皺皺的。')] },
+          { label: '手機', icon: 'phone', x: 26, y: 69, then: [S('螢幕停在登入頁，輸入欄還空著。')] },
+          { label: '現金', icon: 'cash', x: 70, y: 69, then: [S('王阿姨手裡的現金，被捏得皺皺的。')] },
         ],
       },
       S('周伯想起年輕時種過田，現在搬箱子也還行。'),

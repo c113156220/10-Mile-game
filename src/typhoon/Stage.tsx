@@ -329,10 +329,16 @@ export function Closeup({ id, mood }: { id: string; mood: Mood }) {
   )
 }
 
-export function Hotspot({ label, x, y, icon, onTap }: { label: string; x: number; y: number; icon?: string; onTap: () => void }) {
+/** 場景裡可以點的東西。有 icon 就畫一個小物件放在場景上；沒有 icon 但有 box，就是點場景裡原本畫好的東西（窗、公布欄、書櫃）。 */
+export function Hotspot({
+  label, x, y, icon, size, box, onTap,
+}: { label: string; x: number; y: number; icon?: string; size?: number; box?: [number, number]; onTap: () => void }) {
+  const dot = icon ? { width: (size ?? 48) + 10, height: (size ?? 48) + 10 } : box ? { width: box[0], height: box[1] } : undefined
   return (
-    <button type="button" className={`st-hot${icon ? ' with-item' : ''}`} style={{ left: `${x}%`, top: `${y}%` }} onClick={onTap}>
-      <span className="st-hot-dot">{icon && <Item id={icon} />}</span>
+    <button type="button" className={`st-hot${icon ? ' with-item' : box ? ' on-object' : ''}`} style={{ left: `${x}%`, top: `${y}%` }} onClick={onTap}>
+      <span className="st-hot-dot" style={dot}>
+        {icon && <Item id={icon} size={size} />}
+      </span>
       <span className="st-hot-label">{label}</span>
     </button>
   )

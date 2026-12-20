@@ -208,11 +208,11 @@ const GRIDS: Record<string, string[]> = {
 export const ITEM_KEYS = Object.keys(GRIDS)
 
 /** 一個小物件。像素一格一格畫，放大不會糊。 */
-export function Item({ id }: { id: string }) {
+export function Item({ id, size = 48 }: { id: string; size?: number }) {
   const rows = GRIDS[id]
   if (!rows) return null
   return (
-    <svg viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden className="st-item">
+    <svg viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden className="st-item" style={{ width: size, height: size }}>
       {rows.flatMap((row, y) =>
         Array.from(row).map((ch, x) => (ch === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={COLORS[ch]} />)),
       )}
