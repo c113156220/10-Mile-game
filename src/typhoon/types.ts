@@ -48,7 +48,7 @@ export interface ChatMsg {
 export type Node =
   | { k: 'bg'; bg: Bg; cast?: string[]; phoneTitle?: string; view?: 'shop'; toast?: string; place?: string }
   | { k: 'title'; lines: string[] }
-  | { k: 'chat'; title: string; msgs: ChatMsg[] }
+  | { k: 'chat'; title: string; msgs: ChatMsg[]; at?: string }
   | { k: 'toast'; text?: string }
   | { k: 'say'; who?: string; text: string; mood?: Mood }
   | { k: 'pick'; prompt: string; opts: { text: string; then: Node[]; stance?: Stance }[] }

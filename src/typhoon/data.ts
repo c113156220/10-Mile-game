@@ -110,6 +110,7 @@ export const TRUNK: Node[] = [
   W('farmer', '這批……只剩一半了。', 'sad'),
   {
     k: 'chat',
+    at: '07:50',
     title: GROUP_CHAT,
     msgs: [
       { who: 'farmer', text: '這批稻子倒了一半，原本答應的量，可能湊不齊。', mood: 'sad' },
@@ -168,6 +169,7 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
             then: [
               {
                 k: 'chat',
+                at: '12:20',
                 title: GROUP_CHAT,
                 msgs: [
                   { who: 'farmer', text: '這個週末要把剩下的稻子收完，人手不夠，想請大家幫忙。', mood: 'worried' },
@@ -411,6 +413,7 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
             then: [
               {
                 k: 'chat',
+                at: '21:46',
                 title: GROUP_CHAT,
                 msgs: [
                   { who: 'amy', text: '請問……還不是社員的話，可以怎麼幫忙嗎？' },
@@ -425,6 +428,7 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
             then: [
               {
                 k: 'chat',
+                at: '21:52',
                 title: '經營者',
                 msgs: [
                   { who: 'xiaowen', text: '有人問非社員可以怎麼幫忙，我們能不能多做點什麼？' },
@@ -681,7 +685,7 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
         opts: [
           {
             text: '帶著這個問題去聊聊。',
-            then: [{ k: 'chat', title: GROUP_CHAT, msgs: [TALK_POST] }, S('店主按下報名。')],
+            then: [{ k: 'chat', at: '15:05', title: GROUP_CHAT, msgs: [TALK_POST] }, S('店主按下報名。')],
             stance: { xiaowen: 1 },
           },
           {
@@ -689,6 +693,7 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
             then: [
               {
                 k: 'chat',
+                at: '15:10',
                 title: '經營者',
                 msgs: [
                   { who: 'cafe', text: '請問咖啡館可以設一個小農角落，放預購單和入社說明嗎？' },
@@ -813,6 +818,7 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
             then: [
               {
                 k: 'chat',
+                at: '12:40',
                 title: GROUP_CHAT,
                 msgs: [
                   { who: 'xiaoxiang', text: '請問這批米，如果要帶進公司的快閃市集，最多能給多少？' },

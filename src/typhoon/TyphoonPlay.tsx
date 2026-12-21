@@ -104,7 +104,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
   const [tap, setTap] = useState<{ node: Tap; left: Tap['items'] } | null>(null)
   const [persuading, setPersuading] = useState(false)
   const [title, setTitle] = useState<string[] | null>(null)
-  const [chat, setChat] = useState<{ title: string; msgs: ChatMsg[]; n: number; waiting: boolean; typing?: string } | null>(null)
+  const [chat, setChat] = useState<{ title: string; msgs: ChatMsg[]; n: number; waiting: boolean; typing?: string; at?: string } | null>(null)
   const [view, setView] = useState<'shop' | undefined>()
   const [toast, setToast] = useState<string | undefined>()
   const [curMood, setCurMood] = useState<Mood>('normal')
@@ -161,7 +161,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
         setCast([])
         setPhoneTitle(n.title)
         setView(undefined)
-        setChat({ title: n.title, msgs: n.msgs, n: 1, waiting: true })
+        setChat({ title: n.title, msgs: n.msgs, n: 1, waiting: true, at: n.at })
         return
       }
       if (n.k === 'say') {
@@ -364,7 +364,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
   const phoneNode =
     bg === 'phone' ? (
       <PhoneFrame title={phoneTitle ?? '社區合作社'} toast={toast}>
-        {chat ? <ChatView msgs={chat.msgs} shown={chat.n} player={player} typing={chat.typing} /> : view === 'shop' ? <ShopView onBuy={shopTap('購買')} onJoin={shopTap('入社說明')} /> : null}
+        {chat ? <ChatView msgs={chat.msgs} shown={chat.n} player={player} typing={chat.typing} at={chat.at} /> : view === 'shop' ? <ShopView onBuy={shopTap('購買')} onJoin={shopTap('入社說明')} /> : null}
       </PhoneFrame>
     ) : undefined
 

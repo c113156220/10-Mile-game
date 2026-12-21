@@ -52,15 +52,16 @@ export function ShopView({ onBuy, onJoin }: { onBuy?: () => void; onJoin?: () =>
   )
 }
 
-/** 訊息時間：沒指定就從晚上 9:40 起，依順序一則一則往後排。 */
-const msgTime = (m: ChatMsg, i: number) => {
+/** 訊息時間：沒指定就從這串聊天的起始時間（預設 21:40）起，依順序一則一則往後排。 */
+const msgTime = (m: ChatMsg, i: number, at = '21:40') => {
   if (m.time) return m.time
-  const t = 21 * 60 + 40 + i + (i >> 1)
+  const [h, mm] = at.split(':').map(Number)
+  const t = h * 60 + mm + i + (i >> 1)
   return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`
 }
 
 /** 群組聊天：日期分隔、傳送時間、已讀、對方正在輸入。 */
-export function ChatView({ msgs, shown, player, typing }: { msgs: ChatMsg[]; shown: number; player: string; typing?: string }) {
+export function ChatView({ msgs, shown, player, typing, at }: { msgs: ChatMsg[]; shown: number; player: string; typing?: string; at?: string }) {
   const visible = msgs.slice(0, shown)
   let lastMine = -1
   visible.forEach((m, i) => {
@@ -90,7 +91,7 @@ export function ChatView({ msgs, shown, player, typing }: { msgs: ChatMsg[]; sho
                 )}
                 <span className="st-meta">
                   {i === lastMine && <span>已讀 {Math.min(2 + shown, 12)}</span>}
-                  <span>{msgTime(m, i)}</span>
+                  <span>{msgTime(m, i, at)}</span>
                 </span>
               </div>
             </div>
