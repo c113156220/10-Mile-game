@@ -278,8 +278,8 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
         k: 'tap',
         prompt: '點點看辦公室裡的東西',
         items: [
-          { label: '螢幕', icon: 'monitor', size: 72, x: 30, y: 68, then: [S('預購單一夜多了三倍，連備註欄都擠滿了。')] },
-          { label: '冷藏櫃', icon: 'fridge', size: 112, x: 79, y: 63, then: [S('冷藏櫃的位子，已經滿了一半。')] },
+          { label: '螢幕', icon: 'monitor', size: 96, x: 30, y: 67, then: [S('預購單一夜多了三倍，連備註欄都擠滿了。')] },
+          { label: '冷藏櫃', icon: 'fridge', size: 150, x: 77, y: 62, then: [S('冷藏櫃的位子，已經滿了一半。')] },
         ],
       },
       W('manager', '歡迎大家，可是我只有兩雙手。', 'worried'),
@@ -919,7 +919,7 @@ export const STORIES: Record<GroupId, ProtagonistStory> = {
         prompt: '點點看家裡的東西',
         items: [
           { label: '窗外', box: [120, 126], x: 24, y: 22, then: [S('雲散了，天空藍得有點刺眼，可是田裡的水，聽說還沒退。')] },
-          { label: '孩子的畫', icon: 'drawing', size: 64, x: 55, y: 20, then: [S('一大片金黃稻田，旁邊歪歪扭扭寫著「我想去看」。')] },
+          { label: '孩子的畫', icon: 'drawing', size: 64, x: 80, y: 46, then: [S('一大片金黃稻田，旁邊歪歪扭扭寫著「我想去看」。')] },
         ],
       },
       W('mama', '孩子想去看田。可是……水還沒退，我也不放心。', 'worried'),
