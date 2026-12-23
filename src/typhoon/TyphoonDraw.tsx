@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import PixelCharacter from '../components/PixelCharacter'
+import { track } from '../stats'
 import { GROUPS, PEOPLE } from './data'
 import type { GroupId } from './types'
 
@@ -20,6 +21,7 @@ export default function TyphoonDraw({ onStart, onBack }: { onStart: (g: GroupId)
 
   const draw = () => {
     const result = pool.find((g) => g.id === FORCE_GROUP) ?? pool[Math.floor(Math.random() * pool.length)]
+    track('抽角色', result.id)
     setPicked(result)
     setPhase('drawing')
     let ticks = 0

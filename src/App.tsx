@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import StartScreen from './screens/StartScreen'
+import { track } from './stats'
 import { addExp } from './typhoon/exp'
 import StoryMenu from './typhoon/StoryMenu'
 import TyphoonDraw from './typhoon/TyphoonDraw'
@@ -20,7 +21,10 @@ export default function App() {
   return (
     <main className="app">
       {screen === 'start' && <StartScreen onStart={() => setScreen('ty-menu')} />}
-      {screen === 'ty-menu' && <StoryMenu onPlay={() => setScreen('ty-draw')} onBack={() => setScreen('start')} />}
+      {screen === 'ty-menu' && <StoryMenu onPlay={() => {
+            track('開始')
+            setScreen('ty-draw')
+          }} onBack={() => setScreen('start')} />}
       {screen === 'ty-draw' && (
         <TyphoonDraw
           onStart={(g) => {
@@ -47,10 +51,16 @@ export default function App() {
           result={tyResult}
           expTotal={expTotal}
           onAgain={() => {
+            // 重玩算新的一輪，跳過的步驟在這裡補記
+            track('開始')
+            track('抽角色', tyGroup)
             setTyRun((n) => n + 1)
             setScreen('ty-play')
           }}
-          onDraw={() => setScreen('ty-draw')}
+          onDraw={() => {
+            track('開始')
+            setScreen('ty-draw')
+          }}
           onHome={() => setScreen('start')}
         />
       )}

@@ -26,6 +26,7 @@ export default function StartScreen({ onStart, onLife, onClassic }: { onStart: (
         </button>
       )}
       <p className="note">約 3 分鐘，手機打開網頁就能玩。故事與數值皆為虛構模擬。</p>
+      <p className="note">匿名統計遊玩次數，不蒐集個人資料。</p>
     </div>
   )
 }

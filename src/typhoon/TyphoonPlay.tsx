@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTypewriter } from '../components/useTypewriter'
+import { track } from '../stats'
 import type { Mood } from '../types'
 import { PEOPLE, STORIES, TRUNK, groupOf, labelOf, talkOpening } from './data'
 import { CastRow, ChatView, Closeup, Hotspot, PhoneFrame, Reaction, RingCast, ShopView, StageBg, StageFrame } from './Stage'
@@ -181,6 +182,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
         return
       }
       if (n.k === 'persuade') {
+        track('說服', story.group)
         setPersuading(true)
         setPhase({ t: 'choose' })
         return
@@ -288,6 +290,7 @@ export default function TyphoonPlay({ group, onFinish }: { group: GroupId; onFin
     const agree = story.voters.filter((v) => stances[v.id] >= 1).length
     const id: OutcomeDef['id'] = agree >= 3 ? 'carry' : agree === 2 ? 'study' : 'alone'
     const o = story.outcomes[id]
+    track('結果', story.group, id)
     setOutcome(o)
     const agreeing = story.voters.filter((v) => stances[v.id] >= 1).map((v) => v.id as string)
     // 結局畫面：有人接手＝全員到場；再研議＝只剩點頭的人；沒談成＝只剩你和盟友
