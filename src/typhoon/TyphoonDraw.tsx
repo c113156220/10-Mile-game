@@ -6,7 +6,7 @@ import type { GroupId } from './types'
 type Phase = 'idle' | 'drawing' | 'done'
 
 /** 簡報展示用：固定抽到這個群體。要恢復隨機，改成 null。 */
-const FORCE_GROUP: GroupId | null = 'null'
+const FORCE_GROUP: GroupId | null = null
 
 /** 抽角色：8 個群體翻牌，每個群體都有自己的故事。 */
 export default function TyphoonDraw({ onStart, onBack }: { onStart: (g: GroupId) => void; onBack: () => void }) {
