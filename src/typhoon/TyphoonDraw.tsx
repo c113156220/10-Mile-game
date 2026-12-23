@@ -5,6 +5,9 @@ import type { GroupId } from './types'
 
 type Phase = 'idle' | 'drawing' | 'done'
 
+/** 簡報展示用：固定抽到這個群體。要恢復隨機，改成 null。 */
+const FORCE_GROUP: GroupId | null = 'farmer'
+
 /** 抽角色：8 個群體翻牌，每個群體都有自己的故事。 */
 export default function TyphoonDraw({ onStart, onBack }: { onStart: (g: GroupId) => void; onBack: () => void }) {
   const [phase, setPhase] = useState<Phase>('idle')
@@ -16,7 +19,7 @@ export default function TyphoonDraw({ onStart, onBack }: { onStart: (g: GroupId)
   useEffect(() => () => window.clearInterval(timer.current), [])
 
   const draw = () => {
-    const result = pool[Math.floor(Math.random() * pool.length)]
+    const result = pool.find((g) => g.id === FORCE_GROUP) ?? pool[Math.floor(Math.random() * pool.length)]
     setPicked(result)
     setPhase('drawing')
     let ticks = 0
